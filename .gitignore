@@ -1,2 +1,23 @@
+# Market data snapshots and local backfill files
+/data/
+/*.csv
+/*.csv.gz
+
+# Local environment configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.venv/
+venv/
+
+# Python bytecode and tool caches
 __pycache__/
-data/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local OS metadata
+.DS_Store
+Thumbs.db
