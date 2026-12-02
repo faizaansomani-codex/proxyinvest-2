@@ -1,6 +1,12 @@
 # ProxyInvest
 
-The local server serves the adapted ProxyInvest V2.6 frontend and calculates walk-forward portfolios from cached prices.
+The local server serves the adapted ProxyInvest V2.6 frontend and calculates full-history replication portfolios from cached prices.
+
+## Open the local preview on Windows
+
+With Python 3.11 or later installed, extract the GitHub ZIP and double-click `preview-windows.cmd`. Choose China for the five-year research archive or Brazil for the smaller preview. China downloads about 1 GB on the first run and needs about 2 GB of free disk space during preparation. The launcher verifies the archive checksum, builds the local cache, then opens the site in your browser. Subsequent launches reuse the cache.
+
+In ProxyInvest, choose **China**, **US Dollar**, and **Generate replication portfolio**. Keep the launcher window open. The free archive is dated September 24, 2026 and designated for learning and research. Use a licensed source before sharing a broader deployment.
 
 ## Run the Brazil USD preview
 
@@ -16,7 +22,7 @@ Open http://127.0.0.1:8000 and select **Try example**. The preview uses four bra
 
 ## Load longer history
 
-Supply permitted, split- and dividend-adjusted prices in CSV format with columns `date,symbol,adjusted_close`. Use ISO dates and one row per symbol and date. Brazil prices must be BRL and Pakistan prices PKR. The optional Apple file uses the same columns, symbol AAPL, and USD prices.
+Supply permitted, split- and dividend-adjusted prices in CSV format with columns `date,symbol,adjusted_close`. Use ISO dates and one row per symbol and date. Use the local currency for each market: BRL for Brazil, PKR for Pakistan, and CNY for China. The optional Apple file uses the same columns, symbol AAPL, and USD prices.
 
 ```sh
 python feeds.py Brazil --backfill brazil.csv --apple apple.csv --source "Source name"
@@ -31,20 +37,45 @@ Pakistan can use a CSV import or documented pyPSX archive access. Set `PYPSX_API
 python feeds.py Pakistan --symbols LUCK OGDC MCB --apple apple.csv
 ```
 
-Rerun the applicable refresh command after market close on a schedule appropriate to the provider. Refreshes replace the snapshot atomically after successful retrieval. Set `PROXYINVEST_DATA` to override the default data directory. Apple is refreshed via the supplied file. The local server does not need access to remote API credentials.
+China imports use an adjusted local-equity file and a validated Shanghai/Shenzhen daily session calendar with a single `date` column. The refresh downloads FRED's USD/CNY reference series. Standard runs use the latest overlapping five-year window by default. Supply `--years` to use a longer window when the same instruments, target and calendar cover it.
+
+```sh
+python feeds.py China --backfill china.csv --calendar china-sessions.csv --source "Validated source name"
+```
+
+The initial four-stock China check was superseded by a broad research fit. The following commands reproduce the archive import on any supported platform. Download `ashare_pit.duckdb` from the [archive release](https://github.com/noblechang/a-share-data/releases/tag/FREE_DATA_v0) into `data/archive`.
+
+```sh
+python -m pip install -r requirements.txt duckdb
+python china_archive.py data/archive/ashare_pit.duckdb data/archive --as-of 2026-09-24 --sha256 95601e2f1f5b62595a80e735a52da3a64c7446ebe7f8c984e3394b96f90e4778
+python feeds.py China --backfill data/archive/china.csv --calendar data/archive/china-sessions.csv --quality-exclusions data/archive/china-quality-exclusions.csv --as-of 2026-09-24 --source "FREE_DATA_v0 BaoStock research archive" --research --universe "Shanghai and Shenzhen A-share listings in the archive"
+python server.py
+```
+
+The report compares the optimized fit to an equal-weight portfolio using the same eligible universe and dates. The optimizer uses the same Ledoit–Wolf objective at larger universe sizes. It computes the smaller Gram matrix when the number of stocks exceeds the number of daily returns.
+
+Rerun the applicable refresh command after market close on a schedule appropriate to the provider. Refreshes replace the snapshot atomically after successful retrieval. Set `PROXYINVEST_DATA` to override the default data directory. Apple is refreshed via the supplied file. Runs read the local snapshot and make zero provider calls. Repeating a run on the same snapshot reuses the fitted result in memory. The report response records the snapshot hash. `PROXYINVEST_HOST` and `PROXYINVEST_PORT` override the local server defaults.
 
 ## Decision log
 
 | Status | Decision |
 |---|---|
 | Agreed | Free feeds only. Permit free historical files for backfill where their terms allow it. Use Yahoo Finance for comparison where permitted. |
-| Agreed | Target five years of overlapping daily data, two years of rolling training and approximately three years of out-of-sample evaluation. Brazil first and Pakistan second. The broader research catalog keeps the 17 original countries plus Vietnam, Morocco, and conditional candidate Malaysia. |
-| Agreed | A currency run targets local units per USD. An equity run multiplies each USD equity price by the corresponding FX observation before taking simple returns. Apple is the first equity target. |
-| Implemented | Long-only, fully invested Ledoit–Wolf simplex portfolio using the uncentered second moment. Monthly-style rebalancing every 21 local sessions with weight drift between rebalances and zero transaction costs. The report uses annualized RMSE and displays the latest fitted allocation. |
-| Implementation assumption | 504 training sessions and at least 15 evaluation sessions for a historical run. The short preview uses 40 training sessions and is labeled separately. No manual holdings cap. |
-| Implementation assumption | Trading-session dates are inferred from the union of available local stock dates. FX and Apple benchmark observations can carry forward for up to seven calendar days. Training ends before the evaluated session. Same-date foreign closes are used for benchmark comparison and become eligible for the next fit. |
-| Implementation assumption | Daily local returns larger than 35% in absolute value are flagged. Assets with over 2% missing training returns are excluded in that window. Remaining missing returns are scored as zero, and missing held returns are counted in the report. |
-| Verified | brapi and Frankfurter supplied 60 aligned Brazil sessions from 2026-09-01 to 2026-11-27. The USD preview evaluated 19 sessions after training. Frankfurter also returned five-year BRL and PKR date ranges. BCB PTAX responded to a separate smoke test. |
+| Superseded | The previous plan used two years of rolling training and approximately three years of out-of-sample evaluation, researching Brazil and then Pakistan. |
+| Agreed | Fit the portfolio on all available validated daily observations in the selected history, with a minimum of five years of overlapping history for standard runs. Report an in-sample historical fit for this iteration. There is no training/test split. |
+| Research priority | Validate mainland China first for the next baseline. Start with a liquid Shanghai and Shenzhen A-share universe and CNY per USD as the target. Keep South Korea as the alternate if adjusted A-share data access, quality, or use rights fail. |
+| Verified in research | FRED DEXCHUS returned 1,972 nonmissing daily observations from 2019-01-02 to 2026-11-23. BaoStock documents long adjusted A-share history and corporate-action factors. Both SDK connection attempts from the Cloud workspace failed with network receive error 10002007. Equity coverage and usage rights remain unverified. |
+| Verified in research | A-Share Data API returned 1,249 forward-adjusted closes per symbol for SH600519, SH600036, SZ000001 and SZ000333 from 2021-10-08 to 2026-11-30. The sampled dates exactly matched the XSHG calendar used for the audit. The private FRED-aligned fit used 1,211 returns from 2021-11-23 to 2026-11-23, with no return dates omitted. |
+| Data cross-check | Eastmoney provided a reference price comparison. Three series matched to the returned precision and the fourth had a maximum daily return difference of approximately 0.13% in return units. Providers may share upstream data. Midea's 2025 ex-dividend date was independently checked against the issuer's annual report. No broad universe or shared data rights are claimed. |
+| Agreed | A currency run takes daily simple returns of the FX level quoted in local units per unit of foreign currency. An equity run multiplies each corporate-action-adjusted foreign equity price by its corresponding FX observation on aligned valuation dates before taking daily simple returns. Apple is the first equity target. |
+| Implemented | For standard historical fits, use one shared window of at least five years for the target and all eligible local holdings. Screen local stocks for full-window coverage and data quality before optimization. The report shows candidate, eligible and held counts and lists data exclusions. A short price series alone does not distinguish a recent listing from absent provider coverage. The screen defines a comparable estimation sample and does not establish a better fit. |
+| Implemented | One long-only, fully invested Ledoit–Wolf fit on the shared daily sample. Applying the fitted weights to every daily return represents resetting to those weights daily, with zero transaction costs. Results describe the same period used to fit the weights. |
+| Implementation assumption | Standard runs require five years of overlapping history, allowing up to seven calendar days at the start boundary for exchange closures, and at least 1,100 observed dates as a separate coverage check. The labeled Brazil sandbox is the exception. There is no holdings cap. |
+| Implementation assumption | China requires an exchange calendar import. Other markets fall back to the union of local stock dates if no calendar is supplied. FX and Apple can carry forward through short calendar gaps, with a maximum of seven days. Reference rates and foreign closes may be observed later in the day than the local close. |
+| Implementation assumption | Each eligible stock must span the whole window and have at most 2% missing returns. The common sample itself must retain at least 98% of returns. Omitted returns are left out of both compounded paths and their count is disclosed. The 35% jump flag applies only to the Brazil sandbox. For standard imports, corporate actions and unusual moves must be reconciled upstream. |
+| Verified | The Brazil short historical fit uses 59 observed daily returns from September to November 2026. MGLU3 is excluded for an unverified move in the sandbox feed. |
+| Broad China research baseline | The checksum-verified archive contains 5,220 current-at-snapshot Shanghai and Shenzhen A-share candidates. Use the archive calendar and back-adjustment factors, require whole-window coverage, and exclude a stock if any adjusted daily return differs from its source reference return by more than 2% on adjacent exchange sessions. The threshold is an operational data check. No shortlist or holdings cap is applied. The archive is dated 2026-09-24 and its stated audience is learning and research. |
+| Verified | Across 1,212 daily returns from 2021-09-24 to 2026-09-24, 924 names lacked full-window history and 23 failed the adjustment cross-check. The uncapped fit admitted 4,273 names and assigned positive weight to 74. Annualized tracking RMSE was 10.78% and correlation was −0.11. Equal weight on the same names and dates gave 24.79% RMSE and −0.14 correlation. |
 | Open | Five-year adjusted Brazil backfill and use rights for shared reports. B3 archive request returned HTTP 403 and B3 describes the archive as unadjusted for corporate actions. The archive was not used. |
 | Open | Apple needs a permitted adjusted USD history source for live runs. pyPSX returned HTTP 401 without a key and its authenticated path remains unverified. Point-in-time historical membership and independent exchange calendars have not been supplied. |
 

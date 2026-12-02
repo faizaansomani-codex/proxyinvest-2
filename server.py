@@ -1,30 +1,61 @@
 """Local ProxyInvest application and JSON API."""
 from bisect import bisect_right
-from datetime import date
+from datetime import date, timedelta
+from functools import lru_cache
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
+from threading import Timer
 from urllib.parse import parse_qs, urlsplit
+import webbrowser
 
 from feeds import DATA, MARKETS
-from model import backtest
+from model import historical_fit
 
 
 def run(market, target):
     if market not in MARKETS or target not in {"USD", "AAPL"}:
-        raise ValueError("Choose Brazil or Pakistan and a USD or Apple target.")
+        raise ValueError("Choose a supported local market and a USD or Apple target.")
     path = DATA / f"{market}.json"
     if not path.exists():
-        raise ValueError(f"{market} data has not been loaded yet.")
-    data = json.loads(path.read_text())
+        raise ValueError(f"{market} has no validated market data snapshot yet.")
+    state = path.stat()
+    return read_fit(path, target, (state.st_ino, state.st_size, state.st_mtime_ns))
+
+
+@lru_cache(maxsize=8)
+def read_fit(path, target, snapshot_version):
+    snapshot = path.read_bytes()
+    data = json.loads(snapshot)
     if target == "AAPL" and not data["apple"]:
         raise ValueError("Apple adjusted-price history has not been loaded for this market.")
-    dates = sorted(day for day in set().union(*(s.keys() for s in data["local"].values()))
-                   if data["start"] <= day <= data["end"])
     fx_days = sorted(data["fx"])
     equity_days = sorted(data["apple"])
-    earliest = max(fx_days[0], equity_days[0]) if target == "AAPL" else fx_days[0]
-    dates = [day for day in dates if day >= earliest]
+    starts = [fx_days[0]]
+    ends = [fx_days[-1], data["end"]]
+    if target == "AAPL":
+        starts.append(equity_days[0])
+        ends.append(equity_days[-1])
+    price_dates = set().union(*(s.keys() for s in data["local"].values()))
+    local_dates = data.get("calendar") or price_dates
+    lower = max(data["start"], *starts)
+    upper = min(*ends, max(price_dates))
+    dates = sorted(day for day in local_dates if lower <= day <= upper)
+    if dates and not data["preview"] and data.get("years"):
+        last = date.fromisoformat(dates[-1])
+        year = last.year - data["years"]
+        boundary = last.replace(year=year, day=28 if last.month == 2 and last.day == 29 else last.day)
+        dates = [day for day in dates if day >= boundary.isoformat()]
+    if len(dates) < 16:
+        raise ValueError("The market and target have insufficient overlapping daily history.")
+    if not data["preview"]:
+        first, last = date.fromisoformat(dates[0]), date.fromisoformat(dates[-1])
+        anniversary = last.replace(year=last.year - 5, day=28 if last.month == 2 and last.day == 29 else last.day)
+        # The first trade on or after the five-year boundary may follow a holiday.
+        if first > anniversary + timedelta(days=7) or len(dates) < 1100:
+            raise ValueError("A standard fit needs at least five years of overlapping daily history.")
     benchmark = []
 
     def available(prices, days, day):
@@ -37,12 +68,14 @@ def run(market, target):
         fx = available(data["fx"], fx_days, day)
         equity = available(data["apple"], equity_days, day) if target == "AAPL" else 1
         benchmark.append(fx * equity)
-    evaluation = backtest(dates, {
+    evaluation = historical_fit(dates, {
         symbol: [series.get(day) for day in dates] for symbol, series in data["local"].items()
-    }, benchmark, 40 if data["preview"] else 504)
+    }, benchmark, preview=data["preview"], quality_exclusions=data.get("qualityExclusions"))
     return {
-        **evaluation, "source": data["source"], "fxSource": "Frankfurter USD reference rates",
-        "preview": data["preview"], "historyStart": dates[0], "historyEnd": dates[-1],
+        **evaluation, "source": data["source"], "fxSource": data.get("fxSource", "Frankfurter USD reference rates"),
+        "preview": data["preview"], "research": data.get("research", False),
+        "universe": data.get("universe"), "snapshotId": sha256(snapshot).hexdigest(),
+        "historyStart": dates[0], "historyEnd": dates[-1],
         "historySessions": len(dates),
     }
 
@@ -73,6 +106,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    address = ("127.0.0.1", 8000)
-    print(f"ProxyInvest at http://{address[0]}:{address[1]}", flush=True)
-    ThreadingHTTPServer(address, Handler).serve_forever()
+    address = (os.environ.get("PROXYINVEST_HOST", "127.0.0.1"), int(os.environ.get("PROXYINVEST_PORT", "8000")))
+    url = f"http://{address[0]}:{address[1]}"
+    with ThreadingHTTPServer(address, Handler) as server:
+        print(f"ProxyInvest at {url}", flush=True)
+        if os.environ.get("PROXYINVEST_OPEN_BROWSER") == "1":
+            Timer(0.1, webbrowser.open, args=(url,)).start()
+        server.serve_forever()

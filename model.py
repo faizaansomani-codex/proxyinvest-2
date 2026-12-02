@@ -1,4 +1,4 @@
-"""Daily walk-forward replication using the methodology in USDBRL_Math_EN."""
+"""Full-history daily replication using the methodology in USDBRL_Math_EN."""
 import numpy as np
 
 
@@ -11,29 +11,42 @@ def project_simplex(values):
 
 def fit(returns, target):
     rows, columns = returns.shape
-    gram = returns.T @ returns / rows
-    cross = returns.T @ target / rows
-    prior = np.eye(columns) * np.trace(gram) / columns
-    distance = np.sum((gram - prior) ** 2)
-    variance = (np.sum(np.sum(returns ** 2, axis=1) ** 2) -
-                rows * np.sum(gram ** 2)) / rows ** 2
+    # The two Gram matrices have the same nonzero eigenvalues and Frobenius
+    # norm. Use the smaller one to calculate Ledoit–Wolf shrinkage, and apply
+    # the larger one as two matrix products when the universe is wider.
+    scaled = np.ascontiguousarray(returns / np.sqrt(rows))
+    cross = scaled.T @ (target / np.sqrt(rows))
+    wide = columns > rows
+    gram = scaled @ scaled.T if wide else scaled.T @ scaled
+    trace = np.trace(gram)
+    mean = trace / columns
+    gram_norm = np.sum(gram ** 2)
+    distance = max(0.0, gram_norm - trace * mean)
+    squared_rows = np.sum(scaled ** 2, axis=1)
+    variance = (np.sum(squared_rows ** 2) - gram_norm / rows)
     shrinkage = np.clip(variance / distance, 0, 1) if distance else 0
-    hessian = (1 - shrinkage) * gram + shrinkage * prior
-    scale = np.linalg.eigvalsh(hessian)[-1]
+    empirical, ridge = 1 - shrinkage, shrinkage * mean
+    scale = empirical * np.linalg.eigvalsh(gram)[-1] + ridge
+
+    def curvature(w):
+        if wide:
+            return empirical * (scaled.T @ (scaled @ w)) + ridge * w
+        return empirical * (gram @ w) + ridge * w
+
     weights = np.full(columns, 1 / columns)
     if scale <= 0:
         return weights
     momentum, acceleration = weights, 1.0
 
     def objective(w):
-        return w @ hessian @ w - 2 * cross @ w
+        return w @ curvature(w) - 2 * cross @ w
 
     for _ in range(20000):
-        candidate = project_simplex(momentum - (hessian @ momentum - cross) / scale)
+        candidate = project_simplex(momentum - (curvature(momentum) - cross) / scale)
         if objective(candidate) > objective(weights) + 1e-15:
             acceleration = 1.0
-            candidate = project_simplex(weights - (hessian @ weights - cross) / scale)
-        residual = project_simplex(candidate - (hessian @ candidate - cross) / scale) - candidate
+            candidate = project_simplex(weights - (curvature(weights) - cross) / scale)
+        residual = project_simplex(candidate - (curvature(candidate) - cross) / scale) - candidate
         if np.linalg.norm(residual, 1) < 1e-9:
             return candidate
         next_acceleration = (1 + np.sqrt(1 + 4 * acceleration ** 2)) / 2
@@ -42,63 +55,76 @@ def fit(returns, target):
     raise ValueError("The optimizer did not converge for this training window.")
 
 
-def backtest(dates, local, target, window, rebalance=21):
+def historical_fit(dates, local, target, preview=False, quality_exclusions=None):
     symbols = sorted(local)
+    if len(dates) < 16:
+        raise ValueError("At least 15 daily returns are required for a short historical preview.")
     levels = np.asarray([local[symbol] for symbol in symbols], dtype=float).T
     with np.errstate(divide="ignore", invalid="ignore"):
         returns = levels[1:] / levels[:-1] - 1
-    returns[(~np.isfinite(returns)) | (np.abs(returns) > .35)] = np.nan
-    target = np.asarray(target, dtype=float)
-    target = target[1:] / target[:-1] - 1
-    if len(target) < window + 15:
-        raise ValueError(f"At least {window + 15} aligned daily returns are required.")
-    if not np.all(np.isfinite(target)):
+        target = np.asarray(target, dtype=float)
+        target = target[1:] / target[:-1] - 1
+    if not np.all(np.isfinite(target)) or np.any(target <= -1):
         raise ValueError("The target contains missing or invalid prices.")
 
-    def calibrate(stop):
-        sample = returns[stop-window:stop]
-        eligible = np.mean(~np.isfinite(sample), axis=0) <= .02
-        if not eligible.any():
-            raise ValueError(f"No holdings passed the data checks at {dates[stop]}.")
-        weights = np.zeros(len(symbols))
-        weights[eligible] = fit(np.nan_to_num(sample[:, eligible]), target[stop-window:stop])
-        return weights
+    valid = np.isfinite(returns) & (returns > -1)
+    # Only the legacy sandbox uses an automatic jump flag. Imported data must
+    # already have unresolved corporate actions reconciled by the operator.
+    jumps = np.any(valid & (np.abs(returns) > .35), axis=0) if preview else np.zeros(len(symbols), bool)
+    spans_window = np.all(np.isfinite(levels[[0, -1], :]), axis=0)
+    gaps = np.mean(~valid, axis=0) > .02
+    quality_exclusions = quality_exclusions or {}
+    verified = np.array([symbol not in quality_exclusions for symbol in symbols])
+    eligible = spans_window & ~gaps & ~jumps & verified
+    excluded = []
+    for i in np.flatnonzero(~eligible):
+        if not spans_window[i]:
+            reason = "History does not span the selected window"
+        elif not verified[i]:
+            reason = quality_exclusions[symbols[i]]
+        elif jumps[i]:
+            reason = "Unverified daily move above 35% in the sandbox feed"
+        else:
+            reason = "Over 2% of daily returns are missing"
+        excluded.append({"ticker": symbols[i], "reason": reason})
+    if not eligible.any():
+        raise ValueError("No holdings passed the full-window data checks.")
 
-    realized, turnovers = [], []
-    missing_held = 0
-    for day in range(window, len(target)):
-        if (day - window) % rebalance == 0:
-            new = calibrate(day)
-            if day > window:
-                turnovers.append(np.abs(new - weights).sum() / 2)
-            weights = new
-        missing_held += int(np.sum((weights > 1e-9) & ~np.isfinite(returns[day])))
-        daily = np.nan_to_num(returns[day])
-        pnl = float(weights @ daily)
-        realized.append(pnl)
-        weights *= (1 + daily) / (1 + pnl)
-
-    current = calibrate(len(target))
-    observed = target[window:]
-    portfolio = np.asarray(realized)
+    sample = returns[:, eligible]
+    common = np.all(valid[:, eligible], axis=1)
+    if np.sum(common) < 15 or np.mean(common) < .98:
+        raise ValueError("The eligible universe shares too few valid return dates. Reconcile missing prices before fitting.")
+    observed = target[common]
+    sample = sample[common]
+    weights = fit(sample, observed)
+    portfolio = sample @ weights
+    names = np.asarray(symbols)[eligible]
     target_index = 100 * np.r_[1, np.cumprod(1 + observed)]
     portfolio_index = 100 * np.r_[1, np.cumprod(1 + portfolio)]
-    gap = observed - portfolio
-    correlation = float(np.corrcoef(observed, portfolio)[0, 1]) if observed.std() and portfolio.std() else None
-    return {
-        "dates": dates[window:], "targetIndex": target_index.tolist(),
-        "portfolioIndex": portfolio_index.tolist(),
-        "holdings": [{"ticker": symbols[i], "weight": float(current[i])}
-                     for i in np.argsort(-current) if current[i] > 1e-10],
-        "metrics": {
-            "correlation": correlation,
+    def tracking_metrics(series):
+        gap = observed - series
+        return {
+            "correlation": float(np.corrcoef(observed, series)[0, 1]) if observed.std() and series.std() else None,
             "trackingError": float(np.sqrt(252 * np.mean(gap ** 2)) * 100),
-            "cumulativeGap": float(portfolio_index[-1] - target_index[-1]),
-            "maxDrawdown": float(np.min(portfolio_index / np.maximum.accumulate(portfolio_index) - 1) * 100),
-            "annualizedTurnover": float(np.mean(turnovers) * 252 / rebalance * 100) if turnovers else None,
             "rSquared": float(1 - np.sum(gap ** 2) / np.sum((observed - observed.mean()) ** 2)) if observed.std() else None,
+        }
+
+    equal_weight = sample.mean(axis=1)
+    return {
+        "method": "historical-fit",
+        "dates": [dates[0], *np.asarray(dates[1:])[common].tolist()],
+        "targetIndex": target_index.tolist(),
+        "portfolioIndex": portfolio_index.tolist(),
+        "holdings": [{"ticker": str(names[i]), "weight": float(weights[i])}
+                     for i in np.argsort(-weights) if weights[i] > 0],
+        "metrics": {
+            **tracking_metrics(portfolio),
+            "maxDrawdown": float(np.min(portfolio_index / np.maximum.accumulate(portfolio_index) - 1) * 100),
         },
-        "trainingSessions": window,
-        "evaluationSessions": len(portfolio),
-        "missingHeldReturns": missing_held,
+        "equalWeightMetrics": tracking_metrics(equal_weight),
+        "fitSessions": len(observed),
+        "excludedSessions": int(np.sum(~common)),
+        "candidateCount": len(symbols),
+        "eligibleCount": len(names),
+        "excludedHoldings": excluded,
     }

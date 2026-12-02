@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 MARKETS = {
     "Brazil": {"currency": "BRL", "exchange": "B3", "feed": "brapi"},
     "Pakistan": {"currency": "PKR", "exchange": "PSX", "feed": "pyPSX"},
+    "China": {"currency": "CNY", "exchange": "Shanghai and Shenzhen", "feed": "validated import"},
 }
 DATA = Path(os.environ.get("PROXYINVEST_DATA", Path(__file__).parent / "data"))
 DEMO_SYMBOLS = ("PETR4", "VALE3", "MGLU3", "ITUB4")
@@ -94,10 +95,31 @@ def join_history(symbol, archive, recent):
     return {**archive, **{day: price * scale for day, price in recent.items() if day > last_archived}}
 
 
-def refresh(market, backfill, apple, preview, source, symbols, update_brazil):
+def china_fx(start, end):
+    query = urlencode({"id": "DEXCHUS", "cosd": start, "coed": end})
+    with urlopen("https://fred.stlouisfed.org/graph/fredgraph.csv?" + query, timeout=20) as response:
+        rows = csv.DictReader(response.read().decode("utf-8-sig").splitlines())
+        return {row["observation_date"]: float(row["DEXCHUS"])
+                for row in rows if row["DEXCHUS"] not in ("", ".")}
+
+
+def refresh(market, backfill, apple, preview, source, symbols, update_brazil, years=5, calendar=None, research=False, as_of=None, universe=None, quality_exclusions=None):
     today = date.today()
-    end = today - timedelta(days=1)
-    start = end - timedelta(days=365 * 5 + 2)
+    end = as_of or today - timedelta(days=1)
+    if end >= today:
+        raise ValueError("The snapshot end must precede today.")
+    if years < 5 and not preview:
+        raise ValueError("Request at least five years for a standard dataset.")
+    # Include a buffer for local holidays and publication lag at either end.
+    start = end.replace(year=end.year - years, day=28 if end.month == 2 and end.day == 29 else end.day) - timedelta(days=14)
+    if market == "China" and not calendar:
+        raise ValueError("Provide --calendar with validated local trading sessions for China.")
+    sessions = []
+    if calendar:
+        with calendar.open(newline="") as file:
+            sessions = sorted({date.fromisoformat(row["date"]).isoformat() for row in csv.DictReader(file)})
+        if not sessions:
+            raise ValueError("The exchange calendar is empty.")
     existing_path = DATA / f"{market}.json"
     existing = json.loads(existing_path.read_text()) if existing_path.exists() else {}
     if update_brazil:
@@ -131,16 +153,24 @@ def refresh(market, backfill, apple, preview, source, symbols, update_brazil):
     else:
         raise ValueError("Provide --backfill and --source for the historical dataset.")
 
-    # A matched local close is scored only once the preceding date's FX is available
-    # for calibration. The end-of-day benchmark itself uses the same-date rate.
     currency = MARKETS[market]["currency"]
-    fx_rows = request("https://api.frankfurter.dev/v2/rates", {
-        "base": "USD", "quotes": currency, "from": start, "to": end,
-    })
+    if market == "China":
+        fx = china_fx(start, end)
+        fx_source = "Federal Reserve H.10 via FRED (DEXCHUS)"
+    else:
+        rows = request("https://api.frankfurter.dev/v2/rates", {
+            "base": "USD", "quotes": currency, "from": start, "to": end,
+        })
+        fx = {row["date"]: row["rate"] for row in rows if row["quote"] == currency}
+        fx_source = "Frankfurter USD reference rates"
+    exclusions = {}
+    if quality_exclusions:
+        with quality_exclusions.open(newline="") as file:
+            exclusions = {row["symbol"].strip().upper(): row["reason"].strip() for row in csv.DictReader(file)}
     data = {
         "start": start.isoformat(), "end": end.isoformat(), "local": local,
-        "fx": {r["date"]: r["rate"] for r in fx_rows if r["quote"] == currency},
-        "source": source, "preview": preview,
+        "fx": fx, "fxSource": fx_source, "calendar": sessions,
+        "source": source, "preview": preview, "years": years, "research": research, "universe": universe, "qualityExclusions": exclusions,
         "apple": read_prices(apple)["AAPL"] if apple else existing.get("apple", {}) if not preview else {},
     }
     if not data["fx"]:
@@ -161,5 +191,11 @@ if __name__ == "__main__":
     parser.add_argument("--source")
     parser.add_argument("--symbols", nargs="+")
     parser.add_argument("--update-brazil", action="store_true")
+    parser.add_argument("--years", type=int, default=5)
+    parser.add_argument("--calendar", type=Path)
+    parser.add_argument("--research", action="store_true", help="Label the snapshot as a research universe.")
+    parser.add_argument("--as-of", type=date.fromisoformat, help="End date of a completed historical snapshot.")
+    parser.add_argument("--universe", help="Description of the equity candidate universe.")
+    parser.add_argument("--quality-exclusions", type=Path, help="CSV with symbol and reason columns.")
     opts = parser.parse_args()
-    refresh(opts.market, opts.backfill, opts.apple, opts.preview, opts.source, opts.symbols, opts.update_brazil)
+    refresh(opts.market, opts.backfill, opts.apple, opts.preview, opts.source, opts.symbols, opts.update_brazil, opts.years, opts.calendar, opts.research, opts.as_of, opts.universe, opts.quality_exclusions)

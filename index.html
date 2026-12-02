@@ -571,6 +571,10 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
 .processing-dialog::backdrop{background:#10241c66;backdrop-filter:blur(3px)}
 .processing-inner{padding:30px}.processing-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.processing-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--green-soft);color:var(--green)}.processing-demo{font-size:11px;font-weight:650;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 8px}.processing-inner h2{font-size:25px;letter-spacing:-.035em;margin:18px 0 5px}.processing-context{font-size:13px;color:var(--muted);margin:0 0 23px}.processing-current{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;font-weight:650;margin-bottom:9px}.processing-elapsed{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.processing-bar{height:6px;background:var(--green-soft);border-radius:10px;overflow:hidden;position:relative}.processing-bar::after{content:'';position:absolute;inset:0 auto 0 0;width:35%;border-radius:10px;background:var(--green);animation:processing-sweep 1.4s ease-in-out infinite}.processing-bar.complete::after{width:100%;animation:none}.processing-steps{list-style:none;padding:0;margin:23px 0 18px;display:grid;gap:15px}.processing-steps li{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.processing-dot{width:22px;height:22px;flex:none;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:11px}.processing-steps li.active{color:var(--ink);font-weight:650}.processing-steps li.active .processing-dot{border:2px solid var(--green);border-right-color:transparent;animation:processing-spin .85s linear infinite}.processing-steps li.done .processing-dot{background:var(--green-soft);border-color:transparent;color:var(--green);font-weight:800}.processing-note{border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted);margin:0;line-height:1.6}.generate:disabled{opacity:.65;cursor:wait}@keyframes processing-sweep{from{transform:translateX(-100%)}to{transform:translateX(290%)}}@keyframes processing-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.processing-bar::after,.processing-steps li.active .processing-dot{animation:none}.processing-bar::after{width:35%}}@media(max-width:480px){.processing-inner{padding:22px}.processing-inner h2{font-size:22px}}
 
+.chart-shell .chart-controls{width:fit-content;max-width:100%}
+.chart-shell-compact{margin:8px 0 12px}
+.chart-shell-compact .chart{aspect-ratio:480/224}
+.chart-shell-compact .chart-readout{gap:6px 10px}
 </style>
 </head>
 <body>
@@ -579,7 +583,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
     <header>
       <nav class="site-nav" aria-label="Main navigation"><button type="button" data-page="dashboard" aria-current="page">Dashboard</button><button type="button" data-page="history">Run History</button><button type="button" data-page="how">How It Works</button><button type="button" data-page="settings">Settings</button></nav>
       <a class="brand" href="#dashboard" data-home aria-label="ProxyInvest home"><span class="brand-mark" aria-hidden="true">↗</span><span>ProxyInvest</span></a>
-      <div class="top-note"><span class="status-dot" aria-hidden="true"></span>Synthetic data preview</div>
+      <div class="top-note"><span class="status-dot" aria-hidden="true"></span>Historical data</div>
     </header>
 
     <main>
@@ -588,7 +592,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       <section class="hero" aria-labelledby="page-title">
         <div class="eyebrow">A local way to access global exposure</div>
         <h1 id="page-title">Can’t invest in it? Replicate it.</h1>
-        <p>ProxyInvest helps you explore foreign currency exposure using equities from a market where you can invest. Choose your local market and target currency; we derive the currency pair and show how a local portfolio could track it.</p>
+        <p>ProxyInvest helps you explore foreign currency exposure using equities from a market where you can invest. Choose a local market and a foreign target to see how closely a local portfolio tracked it in the available history.</p>
       </section>
 
       <!-- User inputs and generated run output -->
@@ -615,10 +619,10 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
             <button type="button" class="asset-type" disabled><span class="asset-icon" aria-hidden="true">◇</span><span class="asset-type-copy"><strong>Commodities</strong><span>Explore exposures such as metals and energy</span></span><small>Coming soon</small></button>
           </div>
           <div class="divider"></div>
-          <div class="section-heading"><span class="step" aria-hidden="true">03</span><div><h2>Target currency</h2><p>Choose the foreign currency exposure to replicate.</p></div></div>
-          <div class="search-field"><div class="search-input-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search-input" id="target-search" type="text" role="combobox" aria-label="Search target currency" aria-autocomplete="list" aria-expanded="false" aria-controls="target-suggestions" autocomplete="off" placeholder="Search USD, EUR, GBP, CAD or AUD" required></div><div class="suggestions" id="target-suggestions" role="listbox" aria-label="Supported target currencies"></div></div>
-          <p class="selection-note" id="pair-preview">Select a market and target currency to see the derived exposure pair.</p>
-          <p class="exposure-summary" id="exposure-summary">Choose a market and target currency to preview your replication.</p>
+          <div class="section-heading"><span class="step" aria-hidden="true">03</span><div><h2>Target exposure</h2><p>Choose the foreign currency or equity to replicate.</p></div></div>
+          <div class="search-field"><div class="search-input-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search-input" id="target-search" type="text" role="combobox" aria-label="Search target exposure" aria-autocomplete="list" aria-expanded="false" aria-controls="target-suggestions" autocomplete="off" placeholder="Search USD or Apple" required></div><div class="suggestions" id="target-suggestions" role="listbox" aria-label="Supported target currencies"></div></div>
+          <p class="selection-note" id="pair-preview">Select a market and target to see the exposure in local currency.</p>
+          <p class="exposure-summary" id="exposure-summary">Choose a market and target to preview your replication.</p>
           <div class="settings-block">
             <h2 class="settings-title">Portfolio settings</h2>
             <!-- FUTURE FEATURE: Restore return-maximization vs. risk-minimization selection only when the optimization objective consumes it; the former control affected run labels only. -->
@@ -654,9 +658,9 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
                 <p class="field-help" id="equity-help">The optimizer chooses the holdings from the available universe.</p>
               </div>
             </div>
-            <p class="field-help">Portfolio construction is still under development.</p>
+            <p class="field-help">The portfolio is fitted to the available historical record.</p>
           </div>
-          <div class="run-name-field"><label class="field-label" for="run-name">Run name <span style="color:var(--muted);font-weight:400">(optional)</span></label><input id="run-name" maxlength="100" placeholder="Use default name"></div><button class="generate" id="generate" type="button"><span>Generate sample replication portfolio</span><span class="generate-arrow" aria-hidden="true">→</span></button>
+          <div class="run-name-field"><label class="field-label" for="run-name">Run name <span style="color:var(--muted);font-weight:400">(optional)</span></label><input id="run-name" maxlength="100" placeholder="Use default name"></div><button class="generate" id="generate" type="button"><span>Generate replication portfolio</span><span class="generate-arrow" aria-hidden="true">→</span></button>
         </section>
 
         <section class="panel results" aria-label="Replication run results" aria-live="polite">
@@ -670,8 +674,8 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
               </svg>
             </div>
             <div class="eyebrow">A simple path to local exposure</div>
-            <h2>From a global currency to a local portfolio</h2>
-            <p>Select where you invest and what currency exposure you want. ProxyInvest derives the local pair and presents an illustrative portfolio comparison.</p>
+            <h2>From a foreign target to a local portfolio</h2>
+            <p>Select where you invest and choose a currency or equity. Compare its historical performance with a fitted local portfolio.</p>
             <div class="flow-steps" id="live-flow"><div class="flow-step" id="flow-market"><b>01 · LOCAL MARKET</b><strong>Choose a market</strong><span>Local equity universe</span></div><div class="flow-step" id="flow-target"><b>02 · TARGET</b><strong>Choose a target</strong><span>Desired foreign exposure</span></div><div class="flow-step" id="flow-pair"><b>03 · REPLICATION</b><strong>Awaiting inputs</strong><span>Local portfolio benchmark</span></div></div><div class="preview-status" id="preview-status" aria-live="polite">Choose your market and target to get started.</div>
             <button type="button" class="example-button" id="try-example">Try an example <span aria-hidden="true">→</span></button>
             <p class="field-help">Brazil’s free data preview uses a short historical sample.</p>
@@ -707,8 +711,8 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       </section>
       <!-- Prototype and snapshot disclosure -->
       <div class="disclaimer">
-        <span>Invented sample data only. No external financial data is connected.</span>
-        <span>Historical backtests estimate tracking over the displayed period.</span>
+        <span>Historical results are based on the data and assumptions shown in each report.</span>
+        <span>Historical fits measure tracking over the displayed period.</span>
       </div>
     </main>
   </div>
@@ -847,7 +851,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
         resetResults();
       });
     }
-    const marketOptions = MARKET_CATALOG.filter(market => ["Brazil", "Pakistan"].includes(market.country)).map((market) => ({
+    const marketOptions = MARKET_CATALOG.filter(market => ["Brazil", "Pakistan", "China"].includes(market.country)).map((market) => ({
       ...market,
       name: market.country,
       detail: `${market.currencyName} (${market.currencyCode})`
@@ -919,20 +923,27 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       document.getElementById("quick-display").hidden = !historySelectedIds.length;
       document.getElementById("history-tile-grid").hidden = !historySelectedIds.length;
       document.getElementById("history-tile-grid").innerHTML = historySelectedIds.map((id) => runs.find((run) => run.runId === id)).filter(Boolean).map((run) => renderHistoryTile(run)).join("") || (runs.length ? '<div class="history-empty overview-empty">Select a saved run above to add its report tile here.</div>' : "");
+      document.querySelectorAll("#history-tile-grid .history-tile").forEach(connectChartInspector);
       if (!document.getElementById("history-detail").hidden) renderHistoryDetail(runs);
     }
-    function overviewChart(run) {
-      const syntheticData = run.snapshot?.backtest || resolveSavedRun(run).syntheticData;
-      const values = syntheticData.targetIndex;
-      const portfolio = syntheticData.portfolioIndex;
-      const all = [...values, ...portfolio];
-      const min = Math.min(...all), max = Math.max(...all);
-      const points = (series) => series.map((value, index) => `${(index / (series.length - 1) * 280).toFixed(1)},${(58 - (value - min) / (max - min || 1) * 48).toFixed(1)}`).join(" ");
-      return `<svg class="tile-chart" viewBox="0 0 280 72" role="img" aria-label="Compact performance paths"><line x1="0" y1="58" x2="280" y2="58" class="tile-baseline"/><polyline points="${points(values)}" class="tile-target"/><polyline points="${points(portfolio)}" class="tile-portfolio-line"/></svg>`;
-    }
     function renderHistoryTile(run) {
-      const metrics = run.snapshot?.backtest?.metrics || resolveSavedRun(run).metrics;
-      return `<article class="history-tile panel"><div class="tile-heading"><div><span class="tile-kicker">${escapeHTML(run.date || "Saved run")}</span><h2>${escapeHTML(runName(run))} <span>· ${escapeHTML(run.pair || run.target)}</span></h2></div><button type="button" class="icon-button" aria-label="Remove ${escapeHTML(run.pair || run.target)} from overview" data-remove-run="${escapeHTML(run.runId)}">×</button></div>${overviewChart(run)}<div class="tile-metrics"><div><span>Correlation</span><strong>${(metrics.correlation?.toFixed(2) ?? "—")}</strong></div><div><span>Tracking error</span><strong>${formatPercent(metrics.trackingError, 1)}</strong></div><div><span>Return gap</span><strong>${`${metrics.cumulativeGap.toFixed(1)}%`}</strong></div></div><div class="tile-portfolio"><span>${escapeHTML(run.amount || "BRL 100,000")} · ${run.equityCount || "Auto"} equities</span><span class="sample-badge">${run.snapshot?.backtest ? "Historical" : "Synthetic"}</span></div><button type="button" class="tile-report-button" data-history-open="${escapeHTML(run.runId)}">View full report <span aria-hidden="true">→</span></button></article>`;
+      const data = run.snapshot?.backtest || resolveSavedRun(run).syntheticData;
+      const metrics = data.metrics || resolveSavedRun(run).metrics;
+      const relative = relativeValue(data.portfolioIndex.at(-1), data.targetIndex.at(-1));
+      return `<article class="history-tile panel">
+        <div class="tile-heading">
+          <div><span class="tile-kicker">${escapeHTML(run.date || "Saved run")}</span><h2>${escapeHTML(runName(run))} <span>· ${escapeHTML(run.pair || run.target)}</span></h2></div>
+          <button type="button" class="icon-button" aria-label="Remove ${escapeHTML(run.pair || run.target)} from overview" data-remove-run="${escapeHTML(run.runId)}">×</button>
+        </div>
+        ${renderChart(data.targetIndex, data.portfolioIndex, data.dates, true)}
+        <div class="tile-metrics">
+          <div><span>Correlation</span><strong>${metrics.correlation?.toFixed(2) ?? "—"}</strong></div>
+          <div><span>${run.snapshot?.backtest ? "Tracking RMSE" : "Tracking error"}</span><strong>${formatPercent(metrics.trackingError, 1)}</strong></div>
+          <div><span>Value vs. target</span><strong>${formatPercent(relative, 1)}</strong></div>
+        </div>
+        <div class="tile-portfolio"><span>${escapeHTML(run.amount || "BRL 100,000")} · ${run.equityCount || "Auto"} equities</span><span class="sample-badge">${run.snapshot?.backtest ? "Historical" : "Synthetic"}</span></div>
+        <button type="button" class="tile-report-button" data-history-open="${escapeHTML(run.runId)}">View full report <span aria-hidden="true">→</span></button>
+      </article>`;
     }
     function renderHistoryDetail(runs = readRunHistory()) {
       const current = runs.find((run) => run.runId === activeHistoryRunId) || runs[0];
@@ -960,16 +971,16 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       summary.innerHTML = selectedMarket && selectedTarget
         ? `You’re exploring <strong>${escapeHTML(selectedTarget.symbol)} exposure</strong> through equities available in <strong>${escapeHTML(selectedMarket.country)}</strong> (${escapeHTML(selectedMarket.currencyCode)}).`
         : selectedMarket
-          ? `You’re exploring foreign currency exposure through equities available in <strong>${escapeHTML(selectedMarket.country)}</strong>. Choose a target currency to continue.`
-          : "Choose a market and target currency to preview your replication.";
+          ? `You’re exploring foreign currency exposure through equities available in <strong>${escapeHTML(selectedMarket.country)}</strong>. Choose a target to continue.`
+          : "Choose a market and target to preview your replication.";
       summary.classList.remove('summary-pulse'); void summary.offsetWidth; summary.classList.add('summary-pulse');
       if (selectedMarket && selectedTarget) {
         const pair = `${selectedTarget.symbol}/${selectedMarket.currencyCode}`;
         preview.innerHTML = `Derived exposure: <strong>${escapeHTML(pair)}</strong> · replicated with ${escapeHTML(selectedMarket.country)} equities.`;
       } else if (selectedMarket) {
-        preview.textContent = `Choose a target currency; the pair will use ${selectedMarket.currencyCode} as the local currency.`;
+        preview.textContent = `Choose a target. The pair will use ${selectedMarket.currencyCode} as the local currency.`;
       } else {
-        preview.textContent = "Select a market and target currency to see the derived exposure pair.";
+        preview.textContent = "Select a market and target to see the exposure in local currency.";
       }
     }
 
@@ -1213,8 +1224,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
         portfolioVariance: portfolioSquared / degreesOfFreedom * 10000,
         targetAnnualizedVolatility: Math.sqrt(targetSquared / degreesOfFreedom) * 100 * Math.sqrt(12),
         portfolioAnnualizedVolatility: Math.sqrt(portfolioSquared / degreesOfFreedom) * 100 * Math.sqrt(12),
-        maxDrawdown,
-        cumulativeGap: portfolioIndex[portfolioIndex.length - 1] - targetIndex[targetIndex.length - 1]
+        maxDrawdown
       };
     }
 
@@ -1227,15 +1237,27 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       }).join(" ");
     }
 
-    function renderChart(targetIndex, portfolioIndex, dates = []) {
-      return `<div class="chart-shell" data-dates='${JSON.stringify(dates)}' data-target="${targetIndex.join(',')}" data-portfolio="${portfolioIndex.join(',')}"><div class="chart-readout" aria-live="off"></div><svg class="chart" viewBox="0 0 760 294" role="group" aria-label="Illustrative performance chart"></svg><div class="chart-tooltip" role="status"></div><div class="chart-legend-inline"></div></div>`;
+    function relativeValue(portfolio, target) {
+      return 100 * (portfolio / target - 1);
+    }
+    function renderChart(targetIndex, portfolioIndex, dates = [], compact = false) {
+      const controls = `<div class="chart-controls" aria-label="Chart view">
+        <button type="button" data-chart-mode="performance" aria-pressed="true">Performance</button>
+        <button type="button" data-chart-mode="gap" aria-pressed="false">Value vs. target</button>
+      </div>`;
+      return `<div class="chart-shell${compact ? " chart-shell-compact" : ""}" data-dates="${escapeHTML(JSON.stringify(dates))}" data-target="${targetIndex.join(",")}" data-portfolio="${portfolioIndex.join(",")}">
+        ${controls}<div class="chart-readout" aria-live="off"></div>
+        <svg class="chart" viewBox="${compact ? "0 0 480 224" : "0 0 760 294"}" role="group" aria-label="Interactive performance chart"></svg>
+        <div class="chart-tooltip" role="status"></div><div class="chart-legend-inline"></div>
+      </div>`;
     }
     function connectChartInspector(root=document){
       const shell=root.querySelector('.chart-shell');if(!shell)return;
-      const target=shell.dataset.target.split(',').map(Number),portfolio=shell.dataset.portfolio.split(',').map(Number),gap=portfolio.map((v,i)=>v-target[i]);
+      const target=shell.dataset.target.split(',').map(Number),portfolio=shell.dataset.portfolio.split(',').map(Number),gap=portfolio.map((value,i)=>relativeValue(value,target[i]));
       const svg=shell.querySelector('svg'),readout=shell.querySelector('.chart-readout'),tip=shell.querySelector('.chart-tooltip'),legend=shell.querySelector('.chart-legend-inline');
-      const controls=root.querySelectorAll('[data-chart-mode]');let mode='performance',index=target.length-1;
-      const x0=52,x1=746,y0=14,y1=258;
+      const controls=shell.querySelectorAll('[data-chart-mode]');let mode='performance',index=target.length-1;
+      const compact=shell.classList.contains("chart-shell-compact");
+      const x0=52,x1=compact?466:746,y0=14,y1=compact?190:258;
       const dates=JSON.parse(shell?.dataset.dates||'[]');
       const date=i=>dates[i] || new Intl.DateTimeFormat('en',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(2023,i,1)));
       const signed=v=>`${v>0?'+':''}${v.toFixed(1)}`;
@@ -1243,15 +1265,16 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
         const vals=mode==='gap'?[0,...gap]:[...target,...portfolio];let min=Math.min(...vals),max=Math.max(...vals);const pad=Math.max((max-min)*.12,1);min-=pad;max+=pad;
         const span=max-min,raw=span/4,pow=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(n=>n*pow>=raw)*pow;min=Math.floor(min/step)*step;max=Math.ceil(max/step)*step;
         const x=i=>x0+i/(target.length-1)*(x1-x0),y=v=>y1-(v-min)/(max-min)*(y1-y0),pts=a=>a.map((v,i)=>`${x(i).toFixed(2)},${y(v).toFixed(2)}`).join(' ');
-        let grid='';for(let v=min;v<=max+step/100;v+=step){grid+=`<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${x0-10}" y="${y(v)+4}" text-anchor="end" class="chart-axes">${Number(v.toFixed(2))}${mode==='gap'?'':''}</text>`;}
-        const ticks=[0,12,24,target.length-1].filter((v,i,a)=>v<target.length&&a.indexOf(v)===i).map(i=>`<text x="${x(i)}" y="282" text-anchor="${i===0?'start':i===target.length-1?'end':'middle'}" class="chart-axes">${date(i)}</text>`).join('');
+        let grid='';for(let v=min;v<=max+step/100;v+=step){grid+=`<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${x0-10}" y="${y(v)+4}" text-anchor="end" class="chart-axes">${Number(v.toFixed(2))}${mode==='gap'?'%':''}</text>`;}
+        const last=target.length-1;
+        const ticks=(compact?[0,Math.round(last/2),last]:[0,Math.round(last/3),Math.round(2*last/3),last]).filter((v,i,a)=>v<target.length&&a.indexOf(v)===i).map(i=>`<text x="${x(i)}" y="${y1+24}" text-anchor="${i===0?'start':i===target.length-1?'end':'middle'}" class="chart-axes">${date(i)}</text>`).join('');
         let lines=mode==='gap'?`<line x1="${x0}" x2="${x1}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-dasharray="4 4"/><polygon points="${x0},${y(0)} ${pts(gap)} ${x1},${y(0)}" fill="var(--green)" class="chart-area"/><polyline points="${pts(gap)}" stroke="var(--green)" stroke-width="2.5" fill="none"/>`:`<polygon points="${x0},${y1} ${pts(portfolio)} ${x1},${y1}" fill="var(--green)" class="chart-area"/><polyline points="${pts(target)}" stroke="#8b9a92" stroke-dasharray="5 5" stroke-width="2" fill="none"/><polyline points="${pts(portfolio)}" stroke="var(--green)" stroke-width="2.7" fill="none"/>`;
         svg.innerHTML=grid+ticks+`<g class="chart-reveal">${lines}</g><line class="chart-crosshair" y1="${y0}" y2="${y1}" stroke="var(--muted)" stroke-dasharray="3 4"/><circle class="chart-focus-dot dot-a" r="4" fill="var(--paper)" stroke="${mode==='gap'?'var(--green)':'#8b9a92'}" stroke-width="2"/><circle class="chart-focus-dot dot-b" r="4.5" fill="var(--green)" stroke="var(--paper)" stroke-width="1.5" ${mode==='gap'?'visibility="hidden"':''}/><rect class="chart-hit-area" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="transparent" tabindex="0" role="slider" aria-label="Inspect historical values" aria-valuemin="0" aria-valuemax="${target.length-1}"/>`;
-        legend.innerHTML=mode==='gap'?'<span><i></i>Portfolio minus target (%)</span>':'<span><i class="target"></i>Target</span><span><i></i>Replication portfolio</span>';
+        legend.innerHTML=mode==='gap'?'<span><i></i>Portfolio value vs. target (%)</span>':'<span><i class="target"></i>Target</span><span><i></i>Replication portfolio</span>';
         const hit=svg.querySelector('.chart-hit-area');
-        function update(i,ev){index=Math.max(0,Math.min(target.length-1,i));const xx=x(index),a=svg.querySelector('.dot-a'),b=svg.querySelector('.dot-b'),cross=svg.querySelector('.chart-crosshair');cross.setAttribute('x1',xx);cross.setAttribute('x2',xx);a.setAttribute('cx',xx);a.setAttribute('cy',y(mode==='gap'?gap[index]:target[index]));b.setAttribute('cx',xx);b.setAttribute('cy',y(portfolio[index]));hit.setAttribute('aria-valuenow',index);hit.setAttribute('aria-valuetext',`${date(index)}, target ${target[index].toFixed(1)}, portfolio ${portfolio[index].toFixed(1)}, gap ${signed(gap[index])}%`);
-          readout.innerHTML=`<span class="readout-date">${date(index)}</span><span>Target <b>${target[index].toFixed(1)}</b></span><span>Portfolio <b>${portfolio[index].toFixed(1)}</b></span><span>Gap <b>${signed(gap[index])}%</b></span>`;
-          if(ev&&ev.pointerType!=='touch'){const rect=shell.getBoundingClientRect();tip.innerHTML=`<strong>${date(index)}</strong><br>Target ${target[index].toFixed(1)}<br>Portfolio ${portfolio[index].toFixed(1)}<br>Gap ${signed(gap[index])}%`;tip.style.display='block';tip.style.left=Math.max(5,Math.min(ev.clientX-rect.left+14,shell.clientWidth-tip.offsetWidth-5))+'px';tip.style.top=Math.max(35,ev.clientY-rect.top-tip.offsetHeight-10)+'px';}
+        function update(i,ev){index=Math.max(0,Math.min(target.length-1,i));const xx=x(index),a=svg.querySelector('.dot-a'),b=svg.querySelector('.dot-b'),cross=svg.querySelector('.chart-crosshair');cross.setAttribute('x1',xx);cross.setAttribute('x2',xx);a.setAttribute('cx',xx);a.setAttribute('cy',y(mode==='gap'?gap[index]:target[index]));b.setAttribute('cx',xx);b.setAttribute('cy',y(portfolio[index]));hit.setAttribute('aria-valuenow',index);hit.setAttribute('aria-valuetext',`${date(index)}, target ${target[index].toFixed(1)}, portfolio ${portfolio[index].toFixed(1)}, value vs. target ${signed(gap[index])}%`);
+          readout.innerHTML=`<span class="readout-date">${date(index)}</span><span>Target <b>${target[index].toFixed(1)}</b></span><span>Portfolio <b>${portfolio[index].toFixed(1)}</b></span><span>vs. target <b>${signed(gap[index])}%</b></span>`;
+          if(ev&&ev.pointerType!=='touch'){const rect=shell.getBoundingClientRect();tip.innerHTML=`<strong>${date(index)}</strong><br>Target ${target[index].toFixed(1)}<br>Portfolio ${portfolio[index].toFixed(1)}<br>vs. target ${signed(gap[index])}%`;tip.style.display='block';tip.style.left=Math.max(5,Math.min(ev.clientX-rect.left+14,shell.clientWidth-tip.offsetWidth-5))+'px';tip.style.top=Math.max(35,ev.clientY-rect.top-tip.offsetHeight-10)+'px';}
         }
         function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const pos=p.matrixTransform(svg.getScreenCTM().inverse());update(Math.round((pos.x-x0)/(x1-x0)*(target.length-1)),e);}
         hit.addEventListener('pointermove',point);hit.addEventListener('pointerdown',point);hit.addEventListener('pointerleave',()=>{tip.style.display='none'});hit.addEventListener('keydown',e=>{let i=index;if(e.key==='ArrowLeft'||e.key==='ArrowDown')i--;else if(e.key==='ArrowRight'||e.key==='ArrowUp')i++;else if(e.key==='Home')i=0;else if(e.key==='End')i=target.length-1;else return;e.preventDefault();update(i)});update(index);
@@ -1330,20 +1353,36 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
     function renderHistoricalReport(run) {
       const data = run.snapshot.backtest;
       const metrics = data.metrics;
+      const fitted = data.method === "historical-fit";
+      const start = escapeHTML(data.dates[0]);
+      const end = escapeHTML(data.dates.at(-1));
+      const fits = fitted ? `${data.fitSessions} daily returns fitted` :
+        `${data.evaluationSessions} evaluation sessions · ${data.trainingSessions} training sessions`;
+      const relative = relativeValue(data.portfolioIndex.at(-1), data.targetIndex.at(-1));
+      const badge = data.preview ? "Short historical preview" :
+        data.research ? "Research universe" : "Historical data";
       const format = value => value === null ? "—" : value.toFixed(2);
       const display = (label, value, unit = "") =>
         `<div class="metric"><span class="metric-label">${label}</span><strong class="metric-value">${format(value)}${value === null ? "" : unit}</strong></div>`;
       const holdings = data.holdings.map(({ticker, weight}) =>
         `<div class="holding-row"><span>${escapeHTML(ticker)}</span><span>${(weight*100).toFixed(2)}%</span><span></span><span>${escapeHTML(run.amount.split(" ")[0])} ${(weight*run.amountValue).toLocaleString(undefined,{maximumFractionDigits:2})}</span></div>`).join("");
-      return `<div class="result-top"><div class="result-kicker"><span class="run-label">Walk-forward backtest</span><span class="sample-badge">${data.preview ? "Short data preview" : "Historical data"}</span></div>
+      return `<div class="result-top"><div class="result-kicker"><span class="run-label">${fitted ? "Historical fit" : "Walk-forward backtest"}</span><span class="sample-badge">${badge}</span></div>
         <h2>${escapeHTML(runName(run))}</h2><p>${escapeHTML(run.pair)} · ${escapeHTML(run.market)} · ${escapeHTML(run.amount)}</p>
-        <p>${data.dates[1]} to ${data.historyEnd} · ${data.evaluationSessions} evaluation sessions · ${data.trainingSessions} training sessions</p>
+        <p>${start} to ${end} · ${fits}</p>
+          ${data.equalWeightMetrics ? `<p>Equal-weight baseline on the same dates · correlation ${format(data.equalWeightMetrics.correlation)} · annualized tracking RMSE ${format(data.equalWeightMetrics.trackingError)}%.</p>` : ""}
         <div class="report-actions"><button class="secondary-action" data-rerun="${escapeHTML(run.runId)}">↻ Re-run</button></div></div>
-        <div class="metric-grid">${display("Correlation", metrics.correlation)}${display("Annualized tracking error (RMSE)", metrics.trackingError,"%")}${display("Cumulative return gap",metrics.cumulativeGap," pp")}${display("Max drawdown",metrics.maxDrawdown,"%")}</div>
-        <div class="chart-wrap"><div class="chart-title"><div><strong>Performance</strong><span style="display:block">Indexed to 100</span></div><div class="chart-controls"><button type="button" data-chart-mode="performance" aria-pressed="true">Performance</button><button type="button" data-chart-mode="gap" aria-pressed="false">Return gap</button></div></div>
+        <div class="metric-grid">${display("Correlation", metrics.correlation)}${display("Annualized tracking RMSE", metrics.trackingError,"%")}${display("Portfolio value vs. target",relative,"%")}${display("Max drawdown",metrics.maxDrawdown,"%")}</div>
+        <div class="chart-wrap"><div class="chart-title"><div><strong>Performance</strong><span style="display:block">Indexed to 100</span></div></div>
         ${renderChart(data.targetIndex,data.portfolioIndex,data.dates)}</div>
-        <div class="holdings"><div class="holdings-heading"><strong>Latest fitted allocation</strong><span>Long-only · fully invested</span></div>${holdings}</div>
-        <div class="result-caveat"><strong>Data</strong> ${escapeHTML(data.source)} · ${escapeHTML(data.fxSource)}. History begins ${data.historyStart}. ${data.missingHeldReturns} missing holding-day returns were scored as zero. Transaction costs are excluded.</div>`;
+        <div class="holdings"><div class="holdings-heading"><strong>${fitted ? "Fitted allocation" : "Latest fitted allocation"}</strong><span>Long-only · fully invested</span></div>${holdings}</div>
+        <div class="result-caveat">
+          <p><strong>Data</strong> ${escapeHTML(data.source)} · ${escapeHTML(data.fxSource)}.</p>
+          ${data.universe ? `<p><strong>Universe</strong> ${escapeHTML(data.universe)}.</p>` : ""}
+          ${fitted ? `<p>Weights are fitted on the displayed period and applied to each day’s returns. Trading costs are excluded.</p>
+          <p>${data.candidateCount} candidates · ${data.eligibleCount} eligible · ${data.holdings.length} held. ${data.excludedSessions ? `${data.excludedSessions} incomplete return dates omitted from both series.` : ""}</p>
+          ${data.excludedHoldings.length ? `<details><summary>Excluded holdings</summary><ul>${data.excludedHoldings.map(item=>`<li>${escapeHTML(item.ticker)} · ${escapeHTML(item.reason)}</li>`).join("")}</ul></details>` : ""}` :
+          `<p>${data.missingHeldReturns} missing holding-day returns were scored as zero. Transaction costs are excluded.</p>`}
+        </div>`;
     }
     function renderReportMarkup(run) {
       if (run.snapshot?.backtest) return renderHistoricalReport(run);
@@ -1358,7 +1397,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
         <div class="metric-grid" aria-label="Illustrative sample run metrics">
           <div class="metric"><span class="metric-label">${metricHelp("Correlation", "Shows how closely the two return paths moved together. Closer to 1 means stronger positive co-movement in this sample.")}</span><strong class="metric-value">${(metrics.correlation?.toFixed(2) ?? "—")}</strong><span class="metric-caption">Return co-movement</span></div>
           <div class="metric"><span class="metric-label">${metricHelp("Tracking error", "The annualized variability in the portfolio’s monthly returns relative to the target. Lower values indicate a steadier return difference in this sample.")}</span><strong class="metric-value">${formatPercent(metrics.trackingError, 1)}</strong><span class="metric-caption">Return difference variability</span></div>
-          <div class="metric"><span class="metric-label">${metricHelp("Cumulative return gap", "Portfolio cumulative return minus target cumulative return at the end of the sample. Positive means the portfolio ended ahead.")}</span><strong class="metric-value">${`${metrics.cumulativeGap.toFixed(1)}%`}</strong><span class="metric-caption">Portfolio minus target</span></div>
+          <div class="metric"><span class="metric-label">${metricHelp("Portfolio value vs. target", "The percentage difference between the portfolio and target index at the end of the sample.")}</span><strong class="metric-value">${`${relativeValue(syntheticData.portfolioIndex.at(-1), syntheticData.targetIndex.at(-1)).toFixed(1)}%`}</strong><span class="metric-caption">Relative ending value</span></div>
           <div class="metric"><span class="metric-label">${metricHelp("Max drawdown", "The largest peak-to-trough decline in the portfolio index during this sample. A larger decline means a deeper historical loss in the path.")}</span><strong class="metric-value">−${Math.abs(metrics.maxDrawdown).toFixed(1)}%</strong><span class="metric-caption">Largest peak-to-trough decline</span></div>
         </div>
         <details class="advanced-results"><summary>Return statistics and additional analysis</summary><div class="return-stats">
@@ -1374,7 +1413,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
           <p class="field-help">35 monthly returns from 36 month-end index observations. These invented values are for display testing only.</p>
         </div></details>
         <div class="chart-wrap">
-          <div class="chart-title"><div><strong>Performance</strong><span style="display:block">Illustrative sample · indexed to 100</span></div><div class="chart-controls" aria-label="Chart view"><button type="button" data-chart-mode="performance" aria-pressed="true">Performance</button><button type="button" data-chart-mode="gap" aria-pressed="false">Return gap</button></div></div>
+          <div class="chart-title"><div><strong>Performance</strong><span style="display:block">Illustrative sample · indexed to 100</span></div></div>
           ${renderChart(syntheticData.targetIndex, syntheticData.portfolioIndex)}
 
         </div>
@@ -1462,7 +1501,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       if (!response.ok) throw new Error(payload.error || "Backtest unavailable.");
       return payload;
     }
-    const processingStages = ["Calculating the walk-forward backtest"];
+    const processingStages = ["Calculating the historical fit"];
     let processingBusy = false;
     function updateProcessingStage(index) {
       const rows = document.querySelectorAll('#processing-steps li');
