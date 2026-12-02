@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>ProxyInvest — Replicate an asset with your market</title>
+  <style>
+    /* Design tokens and base styles */
+    :root {
+      color-scheme: light;
+      --ink: #17241f;
+      --muted: #64736c;
+      --line: #e2e9e4;
+      --paper: #ffffff;
+      --canvas: #f5f7f4;
+      --green: #176b4a;
+      --green-dark: #10563b;
+      --green-soft: #eaf4ed;
+      --lime: #d7ed9f;
+      --amber: #8d5c14;
+      --amber-soft: #fff6e5;
+      font-family: Arial, "Helvetica Neue", sans-serif;
+    }
+    body[data-theme="dark"] { color-scheme:dark; --ink:#e5eee8; --muted:#a1b1a7; --line:#34443b; --paper:#1b2821; --canvas:#111a15; --green:#73c49a; --green-dark:#9adbb6; --green-soft:#263b2f; --amber:#e3b968; --amber-soft:#3a3020; }
+    body[data-theme="dark"] .search-input-wrap, body[data-theme="dark"] .suggestions, body[data-theme="dark"] .input-wrap, body[data-theme="dark"] .amount-default { background-color:var(--paper); }
+    body[data-theme="dark"] .suggestion:hover, body[data-theme="dark"] .suggestion:focus-visible, body[data-theme="dark"] .history-item:hover { background:#26372d; }
+    body[data-theme="dark"] .asset-type { color:var(--ink); background:#202f27; }
+    body[data-theme="dark"] .asset-type.active { color:var(--green-dark); background:#263b2f; }
+    body[data-theme="dark"] .asset-type[disabled] { background:#202a24; }
+    body[data-theme="dark"] .market-summary, body[data-theme="dark"] .currency-pill, body[data-theme="dark"] .mode-switch, body[data-theme="dark"] .empty-hint { background:#202a24; }
+    body[data-theme="dark"] .mode-switch button[aria-pressed="true"] { color:var(--ink); background:#34443b; }
+    body[data-theme="dark"] .search-input, body[data-theme="dark"] .input-wrap input { color:var(--ink); }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      line-height: 1.5;
+    }
+
+    button { font: inherit; }
+
+    /* Page header and introduction */
+    .shell { max-width: 1160px; margin: 0 auto; padding: 0 32px 64px; }
+
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    header .brand { order:1; }
+    header .site-nav { order:2; }
+    header .top-note { order:3; }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--green);
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+    .top-note { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; }
+    .status-dot { width: 7px; height: 7px; background: #d39a3c; border-radius: 50%; }
+
+    .hero { padding: 48px 0 32px; }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    h1 { margin: 8px 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(32px, 4vw, 46px); line-height: 1.12; letter-spacing: -.02em; font-weight: 500; }
+    .hero p { margin: 0; max-width: 650px; color: var(--muted); font-size: 15px; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 20px; align-items: start; }
+    .market-summary { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; margin:7px 0 0; padding:0 2px; color:var(--muted); font-size:10px; }
+    .market-summary strong { color:var(--ink); }
+    .asset-types { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0 0; }
+    .asset-type { min-height:60px; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 11px; border:1px solid var(--line); border-radius:9px; background:white; text-align:left; }
+    .asset-type.active { border-color:#8eb9a1; background:#f1f7f2; color:var(--green-dark); font-weight:700; }
+    .asset-type[disabled] { color:#66746c; background:#f8faf8; cursor:not-allowed; }
+    .asset-type small { color:var(--muted); font-size:9px; font-weight:600; }
+    .run-history { margin-top:22px; padding-top:18px; border-top:1px solid var(--line); }
+    .history-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:9px; }
+    .history-heading h2 { font-size:14px; }
+    .history-list { display:grid; gap:7px; }
+    .history-item { width:100%; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; text-align:left; cursor:pointer; }
+    .history-item:hover { border-color:#a7c5b2; background:#f8fbf8; }
+    .history-item strong { display:block; font-size:11px; }
+    .history-item span { color:var(--muted); font-size:10px; }
+    .history-empty { color:var(--muted); font-size:11px; }
+    .top-actions { display:flex; align-items:center; gap:16px; }
+    .site-nav { display:flex; gap:5px; }
+    .site-nav button, .view-all { padding:7px 10px; border:0; border-radius:7px; color:var(--muted); background:transparent; font-size:11px; cursor:pointer; }
+    .site-nav button[aria-current="page"] { color:var(--green-dark); background:var(--green-soft); font-weight:700; }
+    .page-view[hidden] { display:none; }
+    .secondary-page { max-width:850px; margin:36px auto 0; }
+    .secondary-page > h1 { font-size:34px; }
+    .page-intro { margin:0 0 20px; color:var(--muted); font-size:13px; }
+    .profile-form { display:grid; gap:18px; padding:24px; }
+    .profile-form select { width:100%; min-height:42px; padding:0 10px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--paper); font:inherit; font-size:12px; }
+    .full-history { display:grid; gap:8px; padding:20px; }
+    .full-history .history-item { min-height:56px; }
+    .dashboard-history-link { display:flex; justify-content:flex-end; margin-top:8px; }
+    .dashboard-history-link .view-all { color:var(--green); font-weight:700; }
+    .history-item.is-selected { border-color:var(--green); background:var(--green-soft); }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 2px #20352b0d; }
+    .setup { padding: 24px; }
+    .section-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .step {
+      flex: 0 0 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    h2 { margin: 0; font-size: 16px; letter-spacing: 0; }
+    .results-empty h2, .result-top h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -.02em; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .divider { height: 1px; margin: 24px 0 20px; background: var(--line); }
+    /* Search fields and autocomplete menus */
+    .search-field { position: relative; }
+    .search-input-wrap { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .search-input-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 2px #176b4a1a; }
+    .search-icon { flex: 0 0 auto; color: #78857e; font-size: 15px; }
+    .search-input { width: 100%; min-width: 0; padding: 11px 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: 13px; }
+    .search-input::placeholder { color: #849088; }
+    .suggestions { position: absolute; z-index: 3; top: calc(100% + 5px); right: 0; left: 0; display: none; max-height: 245px; overflow-y: auto; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 10px 28px #20352b1c; }
+    .suggestions.open { display: block; }
+    .suggestion-group { padding: 8px 12px 4px; color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .suggestion {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 7px;
+      color: var(--ink);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .suggestion:hover, .suggestion:focus-visible { background: #f2f7f3; outline: none; }
+    .suggestion-name { font-size: 12px; font-weight: 650; }
+    .suggestion-type { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .suggestion-empty { padding: 12px; color: var(--muted); font-size: 12px; }
+    .selection-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    .currency-label { display: inline-flex; gap: 5px; align-items: center; margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .currency-pill { padding: 3px 7px; border-radius: 6px; background: #edf2ee; color: var(--ink); font-size: 11px; font-weight: 700; }
+    .coming-soon { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8faf8; }
+    .coming-soon-heading { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; font-weight: 600; }
+    .coming-soon-badge { padding: 4px 8px; border-radius: 6px; background: #e4eee6; color: var(--green-dark); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+    .coming-soon ul { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 8px 0 0; padding-left: 16px; color: #56665d; font-size: 11px; }
+    .coming-soon p { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+
+    /* Portfolio setup controls */
+    .settings-block { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .settings-title { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+    .field-label { display: block; margin-bottom: 8px; color: var(--ink); font-size: 12px; font-weight: 550; }
+    .field-help { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .settings-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .input-wrap { display: flex; align-items: center; gap: 7px; min-height: 39px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .input-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 2px #176b4a1a; }
+    .input-prefix { color: var(--muted); font-size: 11px; font-weight: 650; }
+    .input-wrap input { width: 100%; min-width: 0; padding: 9px 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: 12px; }
+    .amount-default { min-height: 39px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .amount-default strong { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .text-button { padding: 4px 0 4px 5px; border: 0; color: var(--green); background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .text-button:hover { color: var(--green-dark); text-decoration: underline; }
+    .custom-amount[hidden], .manual-count[hidden] { display: none; }
+    .custom-amount .input-wrap { min-height: 39px; }
+    .custom-amount input { appearance: textfield; }
+    .custom-amount input::-webkit-inner-spin-button, .custom-amount input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+    .custom-amount .text-button { margin-top: 2px; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; min-height: 39px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #f4f6f4; }
+    .mode-switch button { border: 0; border-radius: 6px; color: var(--muted); background: transparent; font: inherit; font-size: 12px; cursor: pointer; }
+    .mode-switch button[aria-pressed="true"] { color: var(--ink); background: #fff; box-shadow: 0 1px 3px #20352b20; font-weight: 700; }
+    .manual-count { margin-top: 7px; }
+    .manual-count input { appearance: textfield; }
+    .manual-count input::-webkit-inner-spin-button, .manual-count input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+    .generate {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+    .generate:hover { background: var(--green-dark); }
+    .generate:focus-visible, button:focus-visible { outline: 3px solid #9ed5b5; outline-offset: 2px; }
+    .generate-arrow { font-size: 16px; }
+
+    /* Run output and historical sample visualizations */
+    .results { min-height: 565px; overflow: hidden; }
+    .results-empty { min-height: 565px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 32px; text-align: center; }
+    .results-empty[hidden] { display: none; }
+    .empty-art { width: 106px; height: 106px; display: grid; place-items: center; margin-bottom: 20px; border-radius: 30px; background: var(--green-soft); color: var(--green); }
+    .empty-art svg { width: 60px; height: 60px; }
+    .results-empty h2 { font-size: 18px; }
+    .results-empty p { max-width: 300px; margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .empty-hint { display: inline-flex; gap: 7px; align-items: center; margin-top: 21px; padding: 7px 10px; border-radius: 20px; background: #f4f6f4; color: #68756e; font-size: 10px; }
+    .result-content { display: none; }
+    .result-content.visible { display:flex; flex-direction:column; }
+    .result-top { padding: 21px 22px 18px; border-bottom: 1px solid var(--line); }
+    .result-kicker { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .run-label { color: var(--green-dark); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    .sample-badge { padding: 4px 8px; border-radius: 20px; background: var(--amber-soft); color: var(--amber); font-size: 10px; font-weight: 650; }
+    .result-top h2 { font-size: 20px; }
+    .result-top p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); padding: 15px 21px 16px; border-bottom: 1px solid var(--line); }
+    .metric { padding: 1px 12px; border-right: 1px solid var(--line); }
+    .metric:first-child { padding-left: 0; }
+    .metric:last-child { padding-right: 0; border-right: 0; }
+    .metric-label { color: var(--muted); font-size: 10px; }
+    .metric-value { display: block; margin-top: 4px; font-size: 19px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+    .metric-caption { display: block; color: #7d8982; font-size: 9px; }
+    .return-stats { padding: 15px 21px 16px; border-bottom: 1px solid var(--line); }
+    .return-stats h3, .holdings-heading strong { margin: 0 0 9px; font-size: 12px; }
+    .return-table { width: 100%; border-collapse: collapse; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .return-table th, .return-table td { padding: 8px 7px; border-top: 1px solid #eff2ef; }
+    .return-table thead th { color: var(--muted); font-size: 10px; font-weight: 600; }
+    .return-table th:first-child, .return-table td:first-child { padding-left: 0; text-align: left; }
+    .return-table td { font-weight: 650; }
+    .chart-wrap { padding: 16px 21px 12px; border-bottom: 1px solid var(--line); }
+    .chart-title, .holdings-heading { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 8px; }
+    .chart-title strong, .holdings-heading strong { font-size: 12px; }
+    .chart-title span, .holdings-heading span { color: var(--muted); font-size: 10px; }
+    .chart { width: 100%; height: 136px; display: block; }
+    .legend { display: flex; justify-content: center; gap: 15px; margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .legend span { display: inline-flex; gap: 6px; align-items: center; }
+    .legend i { width: 12px; height: 3px; display: inline-block; border-radius: 2px; background: var(--green); }
+    .legend .target-line { background: #9ca9a2; }
+    .holdings { padding: 16px 21px 18px; }
+    .holding-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(38px, .45fr) auto; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid #eff2ef; }
+    .holding-company { font-size: 11px; font-weight: 650; }
+    .holding-ticker { margin-left: 5px; color: var(--muted); font-size: 10px; font-weight: 450; }
+    .holding-weight { font-size: 11px; font-weight: 700; }
+    .holding-amount { min-width: 68px; text-align: right; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+    .weight-track { height: 5px; overflow: hidden; border-radius: 4px; background: #edf1ed; }
+    .weight-fill { height: 100%; border-radius: 4px; background: var(--green); }
+    .details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 21px 20px; }
+    .detail-card { padding: 12px; border: 1px solid var(--line); border-radius: 9px; }
+    .detail-card h3 { margin: 0 0 5px; font-size: 10px; }
+    .detail-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .result-caveat { margin: 0 21px 20px; padding: 10px 11px; border-radius: 8px; background: var(--amber-soft); color: var(--amber); font-size: 10px; }
+    .result-caveat strong { color: var(--ink); }
+    .assumptions-panel { margin: 0 21px 20px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .assumptions-panel summary { padding: 11px 12px; color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .assumption-list { margin: 0; padding: 0 14px 12px 28px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .assumption-list li + li { margin-top: 4px; }
+    .disclaimer { display: flex; justify-content: space-between; gap: 20px; margin-top: 17px; color: #7b8780; font-size: 10px; }
+    .disclaimer span:last-child { text-align: right; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* Responsive layout */
+    @media (max-width: 790px) {
+      .shell { padding: 0 16px 40px; }
+      .workspace { grid-template-columns: 1fr; }
+      .results, .results-empty { min-height: 420px; }
+      .result-content { min-height: 0; }
+    }
+    @media (max-width: 480px) {
+      header { height: 64px; }
+      .top-note { font-size: 10px; }
+      .hero { padding: 32px 0 24px; }
+      .setup { padding: 16px; }
+      .settings-fields { gap: 8px; }
+      .metric-grid { padding-right: 16px; padding-left: 16px; }
+      .metric { padding-right: 8px; padding-left: 8px; }
+      .metric-value { font-size: 17px; }
+      .return-stats { padding-right: 16px; padding-left: 16px; }
+      .return-table th, .return-table td { padding-right: 4px; padding-left: 4px; font-size: 10px; }
+      .return-table thead th { font-size: 9px; }
+      .chart-wrap, .holdings { padding-right: 16px; padding-left: 16px; }
+      .details { grid-template-columns: 1fr; padding-right: 16px; padding-left: 16px; }
+      .result-caveat, .assumptions-panel { margin-right: 16px; margin-left: 16px; }
+      .holding-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+      .holding-row .weight-track { display: none; }
+      .disclaimer { flex-direction: column; gap: 5px; }
+      .disclaimer span:last-child { text-align: left; }
+    }
+    @media (max-width:790px) {
+      .shell { width:calc(100% - 32px); padding:0 0 40px; }
+      .workspace { grid-template-columns:1fr; }
+      .recent-runs .history-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .site-nav { gap:0; }
+      .site-nav button { padding:8px; }
+      .chart { min-height:180px; }
+    }
+    @media (max-width:560px) {
+      header { height:auto; min-height:68px; flex-wrap:wrap; padding:10px 0 0; gap:8px; }
+      header .brand { order:1; }
+      header .top-note { display:none; }
+      header .site-nav { order:2; flex-basis:100%; overflow-x:auto; border-top:1px solid var(--line); }
+      .shell { width:calc(100% - 28px); }
+      .hero { padding:26px 0 22px; }
+      h1 { font-size:36px; }
+      .hero p { font-size:14px; }
+      .setup { padding:18px; }
+      .workspace { gap:16px; }
+      .asset-types { grid-template-columns:1fr; }
+      .asset-type { min-height:68px; }
+      .settings-fields { grid-template-columns:1fr; gap:16px; }
+      .flow-steps { grid-template-columns:1fr; }
+      .flow-step { min-height:0; border-right:0; border-bottom:1px solid var(--line); }
+      .flow-step:last-child { border-bottom:0; }
+      .results, .results-empty { min-height:420px; }
+      .results-empty { padding:22px; }
+      .results-empty h2 { font-size:23px; }
+      .result-top { padding:20px; }
+      .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 0; padding:18px 20px; }
+      .metric { min-height:54px; }
+      .metric-value { font-size:22px; }
+      .chart-wrap, .return-stats, .holdings { padding:18px 20px; }
+      .chart-inspector { align-items:flex-start; flex-direction:column; gap:6px; }
+      .chart-inspector input { width:100%; }
+      .recent-runs { padding:16px; }
+      .recent-runs .history-list { grid-template-columns:1fr; }
+      .secondary-page { margin-top:24px; }
+      .secondary-page > h1 { font-size:30px; }
+      .disclaimer { margin-top:12px; }
+    }
+
+    
+    .shell { width:min(100% - 64px, 1760px); max-width:none; padding:0 0 56px; }
+    .hero { padding:40px 0 28px; }
+    h1 { font-size:clamp(36px,4vw,54px); }
+    .hero p { max-width:760px; font-size:16px; }
+    .workspace { grid-template-columns:minmax(360px,.78fr) minmax(0,1.22fr); gap:24px; }
+    .setup { padding:28px; }
+    .results { min-height:720px; }
+    .results-empty { min-height:720px; justify-content:center; align-items:stretch; padding:clamp(28px,4vw,56px); text-align:left; }
+    .empty-art { display:none; }
+    .chart { height:320px; }
+    .result-top { order:0; }
+    .metric-grid { order:1; }
+    .chart-wrap { order:2; }
+    .holdings { order:3; }
+    .return-stats { order:4; }
+    .details { order:5; }
+    .result-caveat { order:6; }
+    .assumptions-panel { order:7; }
+    .result-top { padding:28px 32px 20px; }
+    .result-top h2 { font-size:26px; }
+    .metric-grid { grid-template-columns:repeat(4,minmax(0,1fr)); padding:22px 32px; }
+    .metric-value { font-size:26px; }
+    .metric-label { font-size:12px; }
+    .chart-wrap { padding:24px 32px 20px; }
+    .chart-title strong, .holdings-heading strong { font-size:15px; }
+    .return-stats, .holdings { padding:22px 32px; }
+    .details { padding:0 32px 24px; }
+    .results-empty h2 { font-size:28px; }
+    .results-empty p { max-width:500px; font-size:15px; }
+    .site-nav button { font-size:13px; padding:9px 12px; }
+    .field-label { font-size:14px; }
+    .settings-title { font-size:16px; }
+    .section-heading p, .field-help, .selection-note { font-size:12px; }
+    .recent-runs { margin-top:24px; padding:20px 24px; }
+    .recent-runs .history-list { grid-template-columns:repeat(5,minmax(0,1fr)); }
+    .recalc-notice { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 20px; color:#765311; background:#fff4d9; border-bottom:1px solid #ead6a6; font-size:12px; }
+    .recalc-notice[hidden] { display:none; }
+    .recalc-notice button { border:0; color:#61450e; background:transparent; font:inherit; font-weight:700; cursor:pointer; text-decoration:underline; }
+    .exposure-summary { margin:16px 0 0; padding:14px 16px; border-left:3px solid var(--green); background:var(--green-soft); font-size:14px; }
+    .market-summary { margin:12px 0 0; padding:12px 14px; border-radius:8px; background:var(--green-soft); color:var(--ink); font-size:12px; }
+    .asset-type { min-height:88px; padding:12px; display:grid; grid-template-columns:32px 1fr auto; align-items:start; }
+    .asset-icon { width:28px; height:28px; display:grid; place-items:center; color:var(--green-dark); }
+    .asset-type-copy strong { display:block; margin-bottom:3px; font-size:13px; }
+    .asset-type-copy span { color:var(--muted); font-size:11px; font-weight:400; }
+    .asset-type small { align-self:start; font-size:10px; }
+    .flow-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin:28px 0; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+    .flow-step { min-height:120px; padding:18px; border-right:1px solid var(--line); }
+    .flow-step:last-child { border-right:0; }
+    .flow-step b { display:block; margin-bottom:8px; color:var(--green-dark); font:600 12px Arial,sans-serif; }
+    .flow-step strong { display:block; font:500 18px Georgia,serif; }
+    .flow-step span { display:block; margin-top:6px; color:var(--muted); font-size:12px; }
+    .example-button { align-self:flex-start; min-height:44px; padding:0 18px; border:0; border-radius:8px; color:white; background:var(--green-dark); font-size:14px; font-weight:700; cursor:pointer; }
+    .example-button:hover { filter:brightness(.94); }
+    .chart-shell { position:relative; }
+    .chart-tooltip { position:absolute; display:none; z-index:2; padding:8px 10px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:var(--paper); box-shadow:0 4px 16px #17241f1a; font-size:11px; pointer-events:none; }
+    .chart-inspector { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:12px; }
+    .chart-inspector input { flex:1; accent-color:var(--green); }
+    .chart-axes { color:var(--muted); font:11px Arial,sans-serif; }
+    .chart path, .chart polyline { vector-effect:non-scaling-stroke; }
+    .chart-series-portfolio { stroke:#176b4a; }
+    .chart-series-target { stroke:#9ca9a2; }
+    .allocation-total { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line); font-size:13px; }
+    .tooltip-term { text-decoration:underline dotted; text-underline-offset:3px; cursor:help; }
+    .essential-results { display:block; }
+    .advanced-results { margin:0 32px 24px; border:1px solid var(--line); border-radius:8px; }
+    .advanced-results summary { padding:14px 16px; font-size:13px; font-weight:600; cursor:pointer; }
+    .advanced-results .return-stats { border-top:1px solid var(--line); }
+    .result-content > .return-stats { display:none; }
+    .result-content > .advanced-results { order:4; }
+    .result-content > .advanced-results .return-stats { display:block; }
+    .chart { height:auto; aspect-ratio:760 / 296; }
+    .chart-range { min-width:0; }
+    .abbr-tooltip { cursor:help; text-decoration:underline dotted; text-underline-offset:3px; }
+    .allocation-total { font-variant-numeric:tabular-nums; }
+    .empty-hint { display:none; }
+    .metric-label abbr { color:inherit; }
+    body[data-theme="dark"] .recalc-notice { color:#f1d898; background:#342b19; border-color:#58451f; }
+    body[data-theme="dark"] .recalc-notice button { color:#f1d898; }
+    body[data-theme="dark"] .example-button { color:#132119; background:#a6d5b8; }
+    body[data-theme="dark"] .chart-tooltip, body[data-theme="dark"] .advanced-results, body[data-theme="dark"] .assumptions-panel { background:var(--paper); }
+    body[data-theme="dark"] .generate { color:#132119; background:#a6d5b8; }
+    body[data-theme="dark"] .generate:hover { background:#b7e1c6; }
+    body[data-theme="dark"] .return-table th, body[data-theme="dark"] .return-table td, body[data-theme="dark"] .holding-row { border-color:var(--line); }
+    body[data-theme="dark"] .weight-track { background:#2a3930; }
+    body[data-theme="dark"] .chart-series-portfolio { stroke:#8dd0a8; }
+
+    
+    /* Unified product system: typography, report, history, and responsive behavior */
+    :root{--ink:#14231c;--muted:#65766d;--soft-muted:#849188;--line:#dfe7e1;--paper:#fff;--canvas:#f4f7f4;--green:#176b4a;--green-dark:#10563b;--green-soft:#eaf3ed;--amber:#8b5b11;--amber-soft:#fff4dc;--shadow:0 8px 28px rgba(21,42,31,.055);--sans:"Aptos","Segoe UI",Inter,system-ui,-apple-system,sans-serif;--display:Georgia,"Times New Roman",serif;font-family:var(--sans);font-synthesis:none;text-rendering:optimizeLegibility}
+    body[data-theme=dark]{--ink:#e7eee9;--muted:#aab8af;--soft-muted:#85958b;--line:#35463c;--paper:#1b2922;--canvas:#111a15;--green:#80c99f;--green-dark:#a5ddb9;--green-soft:#263a2e;--amber:#e5c177;--amber-soft:#392f1e;--shadow:0 8px 28px rgba(0,0,0,.16);color-scheme:dark}
+    body{color:var(--ink);background:var(--canvas);font-family:var(--sans);font-size:15px}
+    .shell{width:min(calc(100% - 64px),1760px);max-width:none;padding:0 0 56px}
+    header{gap:24px}.brand{color:var(--ink);font-size:19px;font-weight:700;text-decoration:none}.brand:hover{color:var(--green)}
+    .hero{padding:42px 0 28px}h1{font-family:var(--display);font-size:clamp(38px,4vw,56px);font-weight:500;line-height:1.08;letter-spacing:-.035em}
+    .hero p{max-width:780px;font-size:16px;line-height:1.7}
+    .site-nav button,.view-all{font-size:13px;font-weight:600;padding:9px 12px}
+    .workspace{grid-template-columns:minmax(360px,.78fr) minmax(0,1.22fr);gap:24px}
+    .setup{padding:28px}.panel{box-shadow:var(--shadow)}
+    .section-heading p,.selection-note,.field-help{font-size:12px}.field-label{font-size:13px}.settings-title{font-size:16px}
+    .search-input{font-size:14px}.suggestion-name{font-size:13px}.suggestion-type{font-size:12px}
+    .secondary-page{width:100%;max-width:none;margin:34px auto 0}.secondary-page>h1{font-size:clamp(34px,3vw,44px)}
+    .page-intro{font-size:14px}.profile-form{max-width:960px;padding:26px}.profile-form select{font-size:14px}
+    .results{min-height:720px}.results-empty{min-height:720px;padding:clamp(28px,4vw,56px)}
+    .results-empty h2,.result-top h2{font-family:var(--display);font-weight:500;letter-spacing:-.025em}
+    .results-empty h2{font-size:30px}.results-empty p{max-width:540px;font-size:15px}
+    .flow-steps{grid-template-columns:repeat(3,1fr);margin:28px 0}
+    .flow-step{min-height:128px;padding:18px}.flow-step b{font:700 11px var(--sans);color:var(--green)}
+    .flow-step strong{font:500 19px var(--display)}.flow-step span{font-size:12px}
+    .example-button{min-height:46px;padding:0 18px;border-radius:9px;background:var(--green-dark);font-size:14px}
+    .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr));padding:23px 32px}
+    .metric{position:relative;padding:2px 14px}.metric-label{font-size:12px;font-weight:600}
+    .metric-value{font-size:clamp(22px,2vw,30px);font-weight:650;letter-spacing:-.04em}
+    .metric-caption{font-size:11px;color:var(--soft-muted)}
+    .metric-term{position:relative;display:inline-flex;align-items:center;gap:5px}
+    .metric-help{width:17px;height:17px;display:inline-grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font-size:10px;cursor:pointer}
+    .metric-help::after{content:attr(data-tip);position:absolute;z-index:4;top:calc(100% + 6px);left:0;display:none;width:min(260px,80vw);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);box-shadow:var(--shadow);color:var(--ink);font-size:12px;font-weight:400;line-height:1.5}
+    .metric-help:hover::after,.metric-help:focus-visible::after,.metric-help[data-open]::after{display:block}
+    .result-top{padding:27px 32px 20px}.result-top h2{font-size:28px}.result-top p{font-size:13px}
+    .chart-wrap{padding:24px 32px 20px}.chart{height:auto;aspect-ratio:760/296}
+    .chart-axes{fill:var(--muted);font:11px var(--sans)}.chart-series-portfolio{stroke:var(--green)}
+    .chart-title strong,.holdings-heading strong{font-size:15px}
+    .holdings,.return-stats{padding:22px 32px}.holding-company{font-size:12px}.holding-amount{font-size:11px}
+    .details{padding:0 32px 24px}.detail-card p{font-size:12px}
+    .advanced-results{margin:0 32px 24px;border-color:var(--line)}.advanced-results summary{font-size:13px}
+    .recent-runs{margin-top:26px;padding:21px 24px}.recent-runs .history-list{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .history-item{padding:11px 12px;border-radius:9px}.history-item strong{font-size:13px}.history-item span{font-size:11px}
+    .history-page-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}
+    .history-page-heading h1,.history-detail-heading h1{font-size:clamp(34px,3vw,44px)}
+    .history-picker{padding:18px 20px;margin-bottom:22px}.history-picker-heading{display:flex;justify-content:space-between;margin-bottom:12px}
+    .history-picker-heading span{color:var(--muted);font-size:12px}.selection-count{padding:7px 10px;border-radius:7px;background:var(--green-soft);color:var(--green-dark);font-size:12px;font-weight:700}
+    .history-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid var(--line)}
+    .history-pick input{width:16px;height:16px;accent-color:var(--green)}.history-pick strong,.history-pick small{display:block}
+    .history-pick-label{display:flex;align-items:center;gap:12px;min-width:0;cursor:pointer}
+    .history-pick strong{font-size:13px}.history-pick small{margin-top:2px;color:var(--muted);font-size:11px}
+    .history-open-link{border:0;background:transparent;color:var(--green);font-size:12px;font-weight:700;cursor:pointer}
+    .history-tile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px;align-items:start}
+    .history-tile{padding:18px 20px}.tile-heading{display:flex;justify-content:space-between;gap:10px}
+    .tile-kicker{display:block;margin-bottom:4px;color:var(--muted);font-size:11px}.tile-heading h2{font-size:19px}.tile-heading h2 span{color:var(--muted);font-weight:450}
+    .icon-button{width:31px;height:31px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--muted);font-size:20px;cursor:pointer}
+    .tile-chart{width:100%;height:auto;margin:11px 0 2px}.tile-baseline{stroke:var(--line)}
+    .tile-target{fill:none;stroke:#9aa79f;stroke-width:2;stroke-dasharray:4 4}.tile-portfolio{fill:none;stroke:var(--green);stroke-width:2.5}
+    .tile-metrics{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line)}
+    .tile-metrics>div{padding:10px 8px;border-right:1px solid var(--line)}.tile-metrics>div:first-child{padding-left:0}.tile-metrics>div:last-child{border:0}
+    .tile-metrics span,.tile-metrics strong{display:block}.tile-metrics span{color:var(--muted);font-size:10px}.tile-metrics strong{font-size:16px;font-variant-numeric:tabular-nums}
+    .tile-portfolio{display:flex;justify-content:space-between;gap:8px;padding:10px 0;color:var(--muted);font-size:11px}
+    .tile-report-button{width:100%;display:flex;justify-content:space-between;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--green);font-weight:700;font-size:13px;cursor:pointer}
+    .tile-report-button:hover{background:var(--green-soft)}.overview-empty{grid-column:1/-1;padding:22px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+    .history-detail-heading{display:flex;align-items:center;gap:18px;margin-bottom:20px}.back-button{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--green);font-size:13px;font-weight:700;cursor:pointer}
+    .history-detail-layout{display:grid;grid-template-columns:minmax(220px,.28fr) minmax(0,.72fr);gap:18px;align-items:start}
+    .history-run-nav{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:16px}
+    .history-run-nav h2{display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px}
+    .history-nav-item{width:100%;display:block;padding:11px 9px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;cursor:pointer}
+    .history-nav-item strong,.history-nav-item span{display:block}.history-nav-item strong{font-size:12px}.history-nav-item span{margin-top:3px;color:var(--muted);font-size:10px}
+    .history-nav-item:hover,.history-nav-item.is-current{background:var(--green-soft);color:var(--green-dark)}
+    .history-report-panel{overflow:hidden}.history-report-panel .result-content{display:flex}
+    .history-report-panel .result-top{padding:23px 26px 17px}.history-report-panel .metric-grid{padding:18px 26px}
+    .history-report-panel .chart-wrap,.history-report-panel .holdings,.history-report-panel .return-stats{padding-right:26px;padding-left:26px}
+    .history-report-panel .details{padding-right:26px;padding-left:26px}
+    .history-report-panel .advanced-results,.history-report-panel .result-caveat,.history-report-panel .assumptions-panel{margin-right:26px;margin-left:26px}
+    .chart-tooltip{background:var(--paper)}.result-caveat{font-size:11px}.assumptions-panel{background:var(--paper)}
+    body[data-theme=dark] .chart-series-target,body[data-theme=dark] .tile-target{stroke:#a4b2aa}
+    body[data-theme=dark] .generate,body[data-theme=dark] .example-button{background:#8bcaa5;color:#102017}
+    body[data-theme=dark] .generate:hover,body[data-theme=dark] .example-button:hover{background:#a2dbb7}
+    @media(max-width:1100px){.workspace{grid-template-columns:minmax(320px,.8fr) minmax(0,1.2fr);gap:18px}.setup{padding:22px}}
+    @media(max-width:790px){.shell{width:calc(100% - 32px);padding-bottom:40px}.workspace{grid-template-columns:1fr}.results,.results-empty{min-height:420px}
+      .recent-runs .history-list{grid-template-columns:repeat(2,minmax(0,1fr))}.history-detail-layout{grid-template-columns:1fr}
+      .history-run-nav{position:static;max-height:none;display:flex;gap:6px;overflow:auto}.history-run-nav h2{display:none}
+      .history-nav-item{flex:0 0 180px;border:1px solid var(--line);border-radius:8px}}
+    @media(max-width:560px){.shell{width:calc(100% - 28px)}header{min-height:68px;flex-wrap:wrap;padding-top:8px;gap:6px}
+      header .brand{order:1}header .top-note{display:none}header .site-nav{order:2;flex-basis:100%;overflow-x:auto;border-top:1px solid var(--line)}
+      .site-nav button{padding:9px 11px;white-space:nowrap}.hero{padding:27px 0 21px}h1{font-size:36px}.hero p{font-size:14px}
+      .setup{padding:18px}.asset-types,.settings-fields,.details,.flow-steps{grid-template-columns:1fr}.flow-step{min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+      .flow-step:last-child{border-bottom:0}.results-empty{padding:22px}.results-empty h2{font-size:24px}.result-top{padding:20px}.result-top h2{font-size:23px}
+      .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0;padding:18px 20px}.metric{min-height:58px}.metric:nth-child(2){border-right:0}.metric-value{font-size:23px}
+      .chart-wrap,.return-stats,.holdings{padding:18px 20px}.chart-inspector{align-items:flex-start;flex-direction:column;gap:6px}.chart-inspector input{width:100%}
+      .details{padding:0 20px 20px}.advanced-results{margin-right:20px;margin-left:20px}.result-caveat,.assumptions-panel{margin-right:20px;margin-left:20px}
+      .holding-row{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.holding-row .weight-track{display:none}.disclaimer{flex-direction:column;gap:5px}
+      .recent-runs{padding:16px}.recent-runs .history-list{grid-template-columns:1fr}.history-page-heading{align-items:flex-start;flex-direction:column}
+      .history-picker{padding:14px}.history-picker-heading{align-items:flex-start;flex-direction:column}.history-pick{grid-template-columns:minmax(0,1fr) auto;gap:9px}
+      .history-open-link{grid-column:2;justify-self:start;padding:4px 0}.history-tile-grid{grid-template-columns:1fr}.history-tile{padding:16px}
+      .history-detail-heading{align-items:flex-start;flex-direction:column;gap:10px}.history-report-panel .metric-grid{padding:16px}
+      .history-report-panel .chart-wrap,.history-report-panel .holdings,.history-report-panel .return-stats{padding-right:16px;padding-left:16px}
+      .history-report-panel .details{padding-right:16px;padding-left:16px}
+      .history-report-panel .advanced-results,.history-report-panel .result-caveat,.history-report-panel .assumptions-panel{margin-right:16px;margin-left:16px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  
+/* Final product layout */
+:root{--sans:Inter,"Segoe UI",system-ui,sans-serif;--display:var(--sans);--canvas:#f4f6f5;--shadow:0 2px 8px #14231c08;--muted:#52665b}
+body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}button{color:var(--ink)}[hidden]{display:none!important}
+.shell{width:calc(100% - 64px);max-width:1920px;padding-bottom:40px}header{height:72px;gap:20px}.brand{font-size:21px;letter-spacing:-.7px}.site-nav button{font-size:14px;padding:10px 16px}.top-note{font-size:12px}
+.hero{padding:32px 0 25px}h1{font-family:var(--sans);font-size:clamp(30px,3vw,44px);font-weight:700;letter-spacing:-.045em}.hero p{font-size:15px;max-width:850px;line-height:1.6}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.workspace{grid-template-columns:minmax(320px, 400px) minmax(0,1fr);gap:24px}.setup{padding:24px}.panel{border-radius:12px;box-shadow:var(--shadow)}.section-heading{gap:10px;margin-bottom:12px}.section-heading h2{font-size:17px}.section-heading p,.field-help,.selection-note{font-size:13px;line-height:1.45}.divider{margin:20px 0}.search-input{font-size:15px}.search-input-wrap{min-height:46px}.suggestion-name{font-size:14px}.suggestion-type{font-size:12px}.market-summary:empty{display:none}.market-summary{font-size:13px;padding:9px 12px}.asset-types{gap:8px}.asset-type{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:105px;padding:12px;overflow:hidden}.asset-icon{font-size:19px;width:24px;height:24px}.asset-type-copy strong{font-size:14px}.asset-type-copy span{display:none}.asset-type small{font-size:11px}.asset-type.active{border-color:var(--green);background:var(--green-soft)}.asset-type[disabled]{opacity:.8}.exposure-summary{border:1px solid var(--line);border-left:3px solid var(--green);border-radius:8px;background:var(--green-soft);padding:12px 14px;margin:12px 0 0;font-size:14px;line-height:1.5}.selection-note{margin-top:8px}.settings-block{margin-top:18px;padding-top:18px}.settings-fields{grid-template-columns:1fr;gap:14px;margin-top:12px}.field-label{font-size:14px}.input-wrap input,.mode-switch button,.amount-default strong{font-size:14px}.text-button{font-size:13px}.generate{font-size:15px;min-height:48px}.run-name-field{margin-top:16px}.run-name-field input{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px 12px;background:var(--paper);color:var(--ink);font-size:14px}
+.results,.results-empty{min-height:650px}.results-empty{display:flex;justify-content:center;align-items:flex-start;padding:clamp(24px,4vw,64px);text-align:left}.results-empty h2{font:700 clamp(24px,2.5vw,36px)/1.2 var(--sans);letter-spacing:-.035em}.results-empty p{font-size:15px;max-width:550px}.flow-steps{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;gap:10px;margin:24px 0}.flow-step{background:var(--canvas);border:1px solid var(--line)!important;border-radius:10px;padding:16px;min-height:124px}.flow-step strong{font:650 17px var(--sans)}.flow-step span{font-size:13px}.example-button{border-radius:8px}.result-content.visible{display:flex;flex-direction:column}.result-top{order:0;padding:24px 26px 20px}.result-top h2{font:700 25px/1.25 var(--sans);letter-spacing:-.035em}.result-top p{font-size:13px}.metric-grid{order:1;grid-template-columns:repeat(4,minmax(0,1fr));padding:19px 24px;gap:8px;background:var(--paper)}.metric{padding:0 12px}.metric-label{font-size:13px}.metric-value{font-size:clamp(23px,2vw,32px);letter-spacing:-.045em}.metric-caption{display:none}.metric-help{width:18px;height:18px;font-size:11px;flex:none}.metric-help::after{display:none!important}.floating-help{position:fixed;z-index:1000;width:min(285px,calc(100vw - 24px));padding:12px 14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 30px #0002;font-size:13px;line-height:1.5;pointer-events:none}.chart-wrap{order:2;padding:24px 26px}.chart-title strong,.holdings-heading strong{font-size:17px}.chart-title span,.holdings-heading span,.legend{font-size:12px}.chart{width:100%;height:auto;aspect-ratio:760/296;max-height:390px}.chart-inspector{display:none}.chart-tooltip{font-size:13px}.holdings{order:3;padding:22px 26px}.holding-row{gap:14px;grid-template-columns:minmax(0,1fr) 60px minmax(55px,.6fr) minmax(100px,auto);padding:12px 0}.holding-company,.holding-weight,.holding-amount{font-size:14px}.holding-ticker{font-size:12px}.weight-track{height:8px}.allocation-total{font-size:14px}.advanced-results{order:4;margin:0 26px 20px}.advanced-results summary,.assumptions-panel summary{font-size:14px}.return-table{font-size:14px}.return-table thead th{font-size:13px}.details{order:5;display:none}.result-caveat{order:6;font-size:12px;margin:0 26px 16px}.assumptions-panel{order:7;margin:0 26px 22px}.assumption-list{font-size:13px}.disclaimer{font-size:12px}.recent-runs{padding:18px 22px}.history-item strong{font-size:14px}.history-item span{font-size:12px}
+.secondary-page{margin:28px 0 0;max-width:none;width:100%}.secondary-page>h1,.history-page-heading h1,.history-detail-heading h1{font-size:34px}.profile-form{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.profile-form h2{font-size:17px}.profile-form select{font-size:15px}.page-intro{font-size:15px}.history-page-heading{align-items:center}.history-workspace{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}.history-workspace.has-tiles{grid-template-columns:minmax(260px,340px) minmax(0,1fr)}.history-picker{margin:0;padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.history-picker-heading{align-items:center;gap:8px}.history-pick{display:flex;align-items:center;padding:12px 5px;gap:8px}.history-pick-label{flex:1;min-width:0}.history-pick-label span{min-width:0;overflow-wrap:anywhere}.history-pick strong,.history-nav-item strong{font-size:14px}.history-pick small,.history-nav-item span{font-size:12px}.history-tile-grid{display:grid;grid-template-columns:1fr;gap:16px}.history-tile{padding:20px 24px}.tile-heading h2{font-size:20px;overflow-wrap:anywhere}.tile-chart{max-height:150px;width:100%}.tile-metrics span{font-size:13px}.tile-metrics strong{font-size:23px}.tile-portfolio{font-size:13px}.tile-report-button{font-size:14px}.history-detail-layout{grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px}.history-nav-item{padding:13px 10px}.history-nav-row{display:flex;align-items:center;gap:4px}.history-nav-row .history-nav-item{flex:1;min-width:0}.history-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.secondary-action{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer}.secondary-action:hover{background:var(--green-soft)}.run-menu{position:fixed;z-index:1001;min-width:175px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:5px;box-shadow:0 12px 35px #0002}.run-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:6px;font-size:14px;cursor:pointer}.run-menu button:hover{background:var(--green-soft)}.run-menu .danger{color:#b74040}.trash-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px;border-bottom:1px solid var(--line)}.trash-row:last-child{border:0}.trash-row small{display:block;color:var(--muted);font-size:13px}.toast{position:fixed;bottom:20px;right:20px;z-index:1002;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:9px;box-shadow:var(--shadow);font-size:14px}.report-actions{display:flex;gap:8px;margin-top:12px}.tile-portfolio polyline{fill:none}.tile-portfolio-line{fill:none;stroke:var(--green);stroke-width:2.5}.history-item,.amount-default,.assumptions-panel{background:var(--paper)}
+@media(max-width:1100px){.workspace{grid-template-columns:minmax(290px,330px) minmax(0,1fr)}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0}.metric:nth-child(2){border-right:0}.history-workspace.has-tiles,.history-detail-layout{grid-template-columns:minmax(230px,280px) minmax(0,1fr)}.recent-runs .history-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:790px){.shell{width:calc(100% - 32px)}.workspace,.history-workspace.has-tiles,.history-detail-layout{grid-template-columns:1fr}.history-picker{position:static;max-height:300px}.history-run-nav{position:static;display:block;max-height:280px}.history-nav-row{display:flex}.results,.results-empty{min-height:420px}.profile-form{grid-template-columns:1fr}.recent-runs .history-list{grid-template-columns:repeat(2,minmax(0,1fr))}.header{height:auto}}
+@media(max-width:560px){.shell{width:calc(100% - 24px)}.hero{padding:24px 0 18px}.hero h1{font-size:32px}.site-nav button{font-size:13px;padding:10px}.setup{padding:18px}.asset-types{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-steps{grid-template-columns:1fr}.flow-step{min-height:0}.results-empty{padding:22px}.metric-grid{padding:16px}.metric-label{font-size:12px}.metric-value{font-size:24px}.result-top,.chart-wrap,.holdings{padding:18px}.holding-row{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.holding-amount,.holding-company,.holding-weight{font-size:12px}.holding-row .weight-track{display:none}.recent-runs .history-list{grid-template-columns:1fr}.history-tile{padding:16px}.tile-metrics strong{font-size:19px}.tile-metrics span{font-size:11px}.trash-row{align-items:flex-start;flex-direction:column}.chart-title{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){.history-tile,.result-content.visible{animation:appear .18s ease-out}@keyframes appear{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}button,a{transition:background-color .15s,border-color .15s,color .15s}}
+
+
+/* V2.1 — interactive analytical layer */
+.market-summary:not(:has(#currency-value:not(:empty))){display:none}
+.asset-type{min-height:82px;gap:3px;padding:10px 12px}.asset-icon{height:20px}.setup .divider{margin:17px 0}
+.flow-steps{gap:12px}.flow-step{position:relative;transition:background .2s,border-color .2s}.flow-step.is-ready{background:var(--green-soft);border-color:var(--green)!important}.flow-step:not(:last-child)::after{content:'→';position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);z-index:1;background:var(--paper);color:var(--muted);font-size:17px;line-height:20px;width:22px;text-align:center;border:1px solid var(--line);border-radius:50%}.flow-step b{letter-spacing:.025em}.preview-status{font-size:13px;color:var(--muted);margin:0 0 16px}.preview-status strong{color:var(--green-dark)}
+.chart-title{align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}.chart-controls{display:flex;gap:3px;background:var(--canvas);border:1px solid var(--line);border-radius:8px;padding:3px}.chart-controls button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:12px;padding:7px 12px;border-radius:5px;cursor:pointer}.chart-controls button[aria-pressed=true]{background:var(--paper);color:var(--green-dark);box-shadow:0 1px 4px #14231c15}.chart-readout{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:9px 0 12px;border-bottom:1px solid var(--line);margin-bottom:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.chart-readout b{color:var(--ink);font-weight:650}.chart-readout .readout-date{font-weight:650;color:var(--ink)}.chart-shell .chart{max-height:none;aspect-ratio:760/294}.chart-shell .chart-axes{font-size:12px}.chart-hit-area{cursor:crosshair;touch-action:pan-y}.chart-hit-area:focus-visible{outline:2px solid var(--green);outline-offset:-2px}.chart-focus-dot{pointer-events:none}.chart-tooltip{pointer-events:none;line-height:1.55;padding:10px 12px}.chart-gap-label{font-size:12px;color:var(--muted);margin-top:8px}.chart-area{opacity:.075}.chart-legend-inline{display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--muted);margin-top:4px}.chart-legend-inline i{display:inline-block;width:16px;vertical-align:middle;margin-right:6px;border-top:2px solid var(--green)}.chart-legend-inline i.target{border-top:2px dashed #8b9a92}
+.allocation-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:center}.allocation-donut{width:100%;max-width:190px;margin:auto;display:block;overflow:visible}.allocation-segment{cursor:pointer;transition:opacity .18s,stroke-width .18s}.allocation-segment:focus-visible{outline:none;stroke-width:22}.allocation-center{fill:var(--ink);font-family:var(--sans);font-weight:700;font-size:24px;letter-spacing:-.7px}.allocation-center-sub{fill:var(--muted);font-family:var(--sans);font-size:10px}.allocation-layout.has-active .allocation-segment:not(.active){opacity:.25}.allocation-segment.active{stroke-width:22}.holding-row[data-holding]{border-radius:6px;transition:background .15s;cursor:default;padding-left:8px;padding-right:8px}.holding-row[data-holding].active{background:var(--green-soft)}.holding-company .holding-swatch{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:7px}.allocation-layout .holding-row{grid-template-columns:minmax(0,1fr) 52px minmax(85px,auto);gap:10px}.allocation-layout .weight-track{display:none}.allocation-layout .holding-ticker{display:block;margin-left:16px}.allocation-layout .holding-amount{font-size:13px}.allocation-layout .holding-weight{font-size:14px;text-align:right}.allocation-total{margin-bottom:10px}.history-pick:has(input:checked){background:var(--green-soft);border-radius:6px}.history-pick:has(input:checked) .history-pick-label strong{color:var(--green-dark)}
+@media(max-width:1050px){.allocation-layout{grid-template-columns:145px minmax(0,1fr);gap:12px}.allocation-layout .holding-row{grid-template-columns:minmax(0,1fr) 42px auto;gap:6px}.allocation-layout .holding-company,.allocation-layout .holding-amount{font-size:12px}}
+@media(max-width:650px){.allocation-layout{grid-template-columns:1fr}.allocation-donut{max-width:145px}.flow-step:not(:last-child)::after{display:none}.chart-readout{gap:8px 12px}.chart-controls button{padding:6px 9px}.chart-shell .chart-axes{font-size:15px}.chart-legend-inline{gap:12px}.allocation-layout .holding-row{grid-template-columns:minmax(0,1fr) 48px auto}}
+@media(prefers-reduced-motion:no-preference){.chart-reveal{animation:chartReveal .55s cubic-bezier(.2,.7,.3,1) both}@keyframes chartReveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}.summary-pulse{animation:summaryPulse .45s ease-out}@keyframes summaryPulse{0%{box-shadow:0 0 0 3px #176b4a20}100%{box-shadow:0 0 0 0 transparent}}}
+
+/* V2.4: responsive independent report tiles and bulk selection */
+.history-tile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));min-width:0;align-items:stretch}
+.history-tile-grid[hidden],.quick-display[hidden]{display:none}
+.quick-display{min-width:0}.quick-display-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:3px 0}.quick-display-heading h2{font-size:20px}.quick-display-heading span{font-size:12px;color:var(--muted)}
+.quick-display .history-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-display .history-tile-grid:has(> :only-child){grid-template-columns:1fr}
+@media(max-width:1150px){.quick-display .history-tile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}
+@media(max-width:560px){.quick-display .history-tile-grid{grid-template-columns:1fr}}
+.history-tile{min-width:0;display:flex;flex-direction:column;padding:18px;gap:4px}
+.tile-heading>div{min-width:0}.tile-heading .icon-button{flex-shrink:0}
+.tile-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.tile-metrics span{font-size:12px;overflow-wrap:anywhere}.tile-metrics strong{font-size:20px}.tile-portfolio{flex-wrap:wrap}.tile-report-button{margin-top:auto}
+.history-picker-heading{flex-wrap:wrap}.history-bulk-actions{display:flex;gap:6px;flex-wrap:wrap}.history-bulk-actions button{padding:6px 9px;font-size:12px}.history-bulk-actions button:disabled{opacity:.45;cursor:default}
+@media(min-width:1450px){.history-workspace.has-tiles{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}}
+@media(max-width:560px){.history-tile-grid{grid-template-columns:1fr}.history-tile{padding:16px}}
+
+/* Processing experience — shared by Generate, Recalculate and Re-run */
+.processing-dialog{width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:20px;padding:0;background:var(--paper);color:var(--ink);box-shadow:0 24px 80px #0003}
+.processing-dialog::backdrop{background:#10241c66;backdrop-filter:blur(3px)}
+.processing-inner{padding:30px}.processing-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.processing-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--green-soft);color:var(--green)}.processing-demo{font-size:11px;font-weight:650;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 8px}.processing-inner h2{font-size:25px;letter-spacing:-.035em;margin:18px 0 5px}.processing-context{font-size:13px;color:var(--muted);margin:0 0 23px}.processing-current{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;font-weight:650;margin-bottom:9px}.processing-elapsed{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.processing-bar{height:6px;background:var(--green-soft);border-radius:10px;overflow:hidden;position:relative}.processing-bar::after{content:'';position:absolute;inset:0 auto 0 0;width:35%;border-radius:10px;background:var(--green);animation:processing-sweep 1.4s ease-in-out infinite}.processing-bar.complete::after{width:100%;animation:none}.processing-steps{list-style:none;padding:0;margin:23px 0 18px;display:grid;gap:15px}.processing-steps li{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.processing-dot{width:22px;height:22px;flex:none;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:11px}.processing-steps li.active{color:var(--ink);font-weight:650}.processing-steps li.active .processing-dot{border:2px solid var(--green);border-right-color:transparent;animation:processing-spin .85s linear infinite}.processing-steps li.done .processing-dot{background:var(--green-soft);border-color:transparent;color:var(--green);font-weight:800}.processing-note{border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted);margin:0;line-height:1.6}.generate:disabled{opacity:.65;cursor:wait}@keyframes processing-sweep{from{transform:translateX(-100%)}to{transform:translateX(290%)}}@keyframes processing-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.processing-bar::after,.processing-steps li.active .processing-dot{animation:none}.processing-bar::after{width:35%}}@media(max-width:480px){.processing-inner{padding:22px}.processing-inner h2{font-size:22px}}
+
+</style>
+</head>
+<body>
+  <!-- Page shell: input workflow and one-run results -->
+  <div class="shell">
+    <header>
+      <nav class="site-nav" aria-label="Main navigation"><button type="button" data-page="dashboard" aria-current="page">Dashboard</button><button type="button" data-page="history">Run History</button><button type="button" data-page="how">How It Works</button><button type="button" data-page="settings">Settings</button></nav>
+      <a class="brand" href="#dashboard" data-home aria-label="ProxyInvest home"><span class="brand-mark" aria-hidden="true">↗</span><span>ProxyInvest</span></a>
+      <div class="top-note"><span class="status-dot" aria-hidden="true"></span>Synthetic data preview</div>
+    </header>
+
+    <main>
+      <section class="page-view" id="dashboard-view" data-page-view="dashboard">
+      <!-- Product introduction -->
+      <section class="hero" aria-labelledby="page-title">
+        <div class="eyebrow">A local way to access global exposure</div>
+        <h1 id="page-title">Can’t invest in it? Replicate it.</h1>
+        <p>ProxyInvest helps you explore foreign currency exposure using equities from a market where you can invest. Choose your local market and target currency; we derive the currency pair and show how a local portfolio could track it.</p>
+      </section>
+
+      <!-- User inputs and generated run output -->
+      <div class="workspace">
+        <section class="panel setup" aria-label="Choose your replication inputs">
+          <div class="section-heading">
+            <span class="step" aria-hidden="true">01</span>
+            <div><h2>Your investment market</h2><p>Choose the country where you can invest.</p></div>
+          </div>
+          <div class="search-field">
+            <div class="search-input-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input class="search-input" id="market-search" type="text" role="combobox" aria-label="Search where you can invest" aria-autocomplete="list" aria-expanded="false" aria-controls="market-suggestions" autocomplete="off" placeholder="Search by geographical market" required>
+            </div>
+            <div class="suggestions" id="market-suggestions" role="listbox" aria-label="Market suggestions"></div>
+          </div>
+          <div class="market-summary" id="market-summary"><span id="currency-value"></span><span id="universe-value"></span></div>
+          <div class="divider"></div>
+          <div class="section-heading"><span class="step" aria-hidden="true">02</span><div><h2>Exposure type</h2><p>Start with the exposure you want to replicate.</p></div></div>
+          <div class="asset-types" aria-label="Exposure types">
+            <button type="button" class="asset-type active" id="currency-target" aria-pressed="true"><span class="asset-icon" aria-hidden="true">↗</span><span class="asset-type-copy"><strong>Currency</strong><span>Replicate a foreign currency with local equities</span></span><small>Available</small></button>
+            <button type="button" class="asset-type" id="equity-target"><span class="asset-icon" aria-hidden="true">▥</span><span class="asset-type-copy"><strong>Equities</strong><span>Replicate a company’s returns in your market</span></span></button>
+            <button type="button" class="asset-type" disabled><span class="asset-icon" aria-hidden="true">▤</span><span class="asset-type-copy"><strong>Indices &amp; ETFs</strong><span>Local exposure to global benchmarks</span></span><small>Coming soon</small></button>
+            <button type="button" class="asset-type" disabled><span class="asset-icon" aria-hidden="true">◇</span><span class="asset-type-copy"><strong>Commodities</strong><span>Explore exposures such as metals and energy</span></span><small>Coming soon</small></button>
+          </div>
+          <div class="divider"></div>
+          <div class="section-heading"><span class="step" aria-hidden="true">03</span><div><h2>Target currency</h2><p>Choose the foreign currency exposure to replicate.</p></div></div>
+          <div class="search-field"><div class="search-input-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search-input" id="target-search" type="text" role="combobox" aria-label="Search target currency" aria-autocomplete="list" aria-expanded="false" aria-controls="target-suggestions" autocomplete="off" placeholder="Search USD, EUR, GBP, CAD or AUD" required></div><div class="suggestions" id="target-suggestions" role="listbox" aria-label="Supported target currencies"></div></div>
+          <p class="selection-note" id="pair-preview">Select a market and target currency to see the derived exposure pair.</p>
+          <p class="exposure-summary" id="exposure-summary">Choose a market and target currency to preview your replication.</p>
+          <div class="settings-block">
+            <h2 class="settings-title">Portfolio settings</h2>
+            <!-- FUTURE FEATURE: Restore return-maximization vs. risk-minimization selection only when the optimization objective consumes it; the former control affected run labels only. -->
+            <div class="settings-fields">
+              <div>
+                <label class="field-label" for="investment-amount">Total to invest</label>
+                <div class="amount-default" id="amount-default">
+                  <strong id="default-amount">100,000</strong>
+                  <button type="button" class="text-button" id="custom-amount-button" aria-expanded="false" aria-controls="custom-amount">Custom</button>
+                </div>
+                <div class="custom-amount" id="custom-amount" hidden>
+                  <div class="input-wrap">
+                    <span class="input-prefix" id="amount-currency">—</span>
+                    <input id="investment-amount" type="number" min="1" step="any" inputmode="decimal" placeholder="Enter amount">
+                  </div>
+                  <button type="button" class="text-button" id="default-amount-button">Use 100,000</button>
+                </div>
+                <p class="field-help">Entered in your selected market currency.</p>
+              </div>
+              <div>
+                <label class="field-label" id="equity-mode-label">Number of local equities</label>
+                <div class="mode-switch" role="group" aria-labelledby="equity-mode-label">
+                  <button type="button" data-equity-mode="auto" aria-pressed="true">Auto</button>
+                  <button type="button" data-equity-mode="manual" disabled aria-pressed="false">Manual</button>
+                </div>
+                <div class="manual-count" id="manual-count" hidden>
+                  <label class="sr-only" for="equity-count">Choose number of equities</label>
+                  <div class="input-wrap">
+                    <input id="equity-count" type="number" min="1" step="1" inputmode="numeric" value="2">
+                    <span class="input-prefix">equities</span>
+                  </div>
+                </div>
+                <p class="field-help" id="equity-help">The optimizer chooses the holdings from the available universe.</p>
+              </div>
+            </div>
+            <p class="field-help">Portfolio construction is still under development.</p>
+          </div>
+          <div class="run-name-field"><label class="field-label" for="run-name">Run name <span style="color:var(--muted);font-weight:400">(optional)</span></label><input id="run-name" maxlength="100" placeholder="Use default name"></div><button class="generate" id="generate" type="button"><span>Generate sample replication portfolio</span><span class="generate-arrow" aria-hidden="true">→</span></button>
+        </section>
+
+        <section class="panel results" aria-label="Replication run results" aria-live="polite">
+          <div class="recalc-notice" id="recalc-notice" hidden><span>Your inputs have changed. The report below reflects the previous run.</span><button type="button" id="recalculate">Recalculate</button></div>
+          <div class="results-empty" id="empty-state">
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M10 50V14M10 50H55" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="m17 41 10-10 8 5 15-19" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="50" cy="17" r="4" fill="#D7ED9F" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="eyebrow">A simple path to local exposure</div>
+            <h2>From a global currency to a local portfolio</h2>
+            <p>Select where you invest and what currency exposure you want. ProxyInvest derives the local pair and presents an illustrative portfolio comparison.</p>
+            <div class="flow-steps" id="live-flow"><div class="flow-step" id="flow-market"><b>01 · LOCAL MARKET</b><strong>Choose a market</strong><span>Local equity universe</span></div><div class="flow-step" id="flow-target"><b>02 · TARGET</b><strong>Choose a target</strong><span>Desired foreign exposure</span></div><div class="flow-step" id="flow-pair"><b>03 · REPLICATION</b><strong>Awaiting inputs</strong><span>Local portfolio benchmark</span></div></div><div class="preview-status" id="preview-status" aria-live="polite">Choose your market and target to get started.</div>
+            <button type="button" class="example-button" id="try-example">Try an example <span aria-hidden="true">→</span></button>
+            <p class="field-help">Brazil’s free data preview uses a short historical sample.</p>
+            <div class="empty-hint"><span aria-hidden="true">✦</span>Demo output only · no real market data</div>
+          </div>
+          <div class="result-content" id="result-content"></div>
+        </section>
+      </div>
+      <section class="panel recent-runs" aria-labelledby="history-title"><div class="history-heading"><h2 id="history-title">Recent runs</h2><span class="field-help">Latest 5</span></div><div class="history-list" id="history-list" aria-live="polite"></div><div class="dashboard-history-link"><button type="button" class="view-all" data-page="history">View full run history →</button></div></section>
+      </section>
+      <section class="page-view secondary-page" id="history-view" data-page-view="history" hidden>
+        <div class="history-overview" id="history-overview">
+          <div class="history-page-heading"><div><h1>Run History</h1><p class="page-intro">Select up to 4 runs to view simultaneously in Quick Display.</p></div><div class="history-actions"><span class="selection-count" id="selection-count" aria-live="polite">0 / 4 selected</span><button class="secondary-action" id="open-trash">Trash</button></div></div><div class="history-workspace" id="history-workspace">
+          <div class="history-picker panel"><div class="history-picker-heading"><strong>Saved runs</strong><div class="history-bulk-actions"><button type="button" class="secondary-action" id="toggle-all-runs" title="Replace selection with the four most recent saved runs">Select latest runs</button><button type="button" class="secondary-action" id="clear-all-runs">Unselect all</button></div></div><div class="history-list" id="full-history-list"></div></div>
+          <section class="quick-display" id="quick-display" aria-labelledby="quick-display-title" hidden><div class="quick-display-heading"><h2 id="quick-display-title">Quick Display</h2><span>Up to 4 runs at a time</span></div><div class="history-tile-grid" id="history-tile-grid" aria-live="polite"></div></section></div>
+        </div>
+        <div id="trash-view" hidden><div class="history-detail-heading"><button class="back-button" id="trash-back">← Run History</button><div><h1>Trash</h1><p class="page-intro">Restore deleted runs within 30 days.</p></div></div><div class="panel" id="trash-list"></div></div><div class="history-detail" id="history-detail" hidden>
+          <div class="history-detail-heading"><button type="button" class="back-button" id="history-back">← Overview</button><div><h1>Run History</h1><p class="page-intro">Open another saved run from the list.</p></div></div>
+          <div class="history-detail-layout"><aside class="history-run-nav panel" id="history-run-nav" aria-label="Saved runs"></aside><section class="panel history-report-panel" aria-label="Saved run report"><div class="result-content visible" id="history-report"></div></section></div>
+        </div>
+      </section>
+      <section class="page-view secondary-page" id="profile-view" data-page-view="settings" hidden>
+        <h1>Settings</h1><p class="page-intro">Set the defaults used when you start a new replication.</p>
+        <div class="panel profile-form">
+          <div><label class="field-label" for="default-market">Default local market</label><select id="default-market"><option value="">Choose a default market</option></select><p class="field-help">This preselects your local universe on the dashboard. You can still change it for any run.</p></div>
+          <div><label class="field-label" for="theme-setting">Appearance</label><select id="theme-setting"><option value="light">Light</option><option value="dark">Dark</option></select><p class="field-help">Theme preference is saved in this browser prototype.</p></div>
+          <p class="field-help" id="profile-saved" role="status">Preferences are stored on this device until accounts are connected.</p>
+        </div>
+      </section>
+      <section class="page-view secondary-page" id="how-view" data-page-view="how" hidden>
+        <h1>How It Works</h1><p class="page-intro">A clear route from an exposure you want to one you can explore in your local market.</p>
+        <div class="panel profile-form"><div><h2>1. Choose your local market</h2><p class="page-intro">Your selection determines the local currency and the investment universe used for the comparison.</p></div><div><h2>2. Choose a supported exposure</h2><p class="page-intro">Choose a target or foreign equity with available price history.</p></div><div><h2>3. Review the comparison</h2><p class="page-intro">Compare the target and illustrative portfolio over the same sample period. Correlation describes how closely they moved together; tracking error summarizes the variation in their return differences.</p></div><div><h2>Assumptions and limits</h2><p class="page-intro">The model calibrates on trailing daily returns and measures tracking in subsequent sessions. Foreign share prices are converted to local currency before calculating returns. </p></div></div>
+      </section>
+      <!-- Prototype and snapshot disclosure -->
+      <div class="disclaimer">
+        <span>Invented sample data only. No external financial data is connected.</span>
+        <span>Historical backtests estimate tracking over the displayed period.</span>
+      </div>
+    </main>
+  </div>
+
+<dialog class="processing-dialog" id="processing-dialog" aria-labelledby="processing-title" aria-describedby="processing-note"><div class="processing-inner"><div class="processing-top"><div class="processing-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M6 15l5-5 4 3 6-8"/><path d="M16 5h5v5"/></svg></div><span class="processing-demo">Historical backtest</span></div><h2 id="processing-title">Building your replication</h2><p class="processing-context" id="processing-context"></p><div class="processing-current"><span id="processing-status" role="status" aria-live="polite">Request received</span><span class="processing-elapsed" id="processing-elapsed" aria-hidden="true">0s elapsed</span></div><div class="processing-bar" id="processing-bar" role="progressbar" aria-label="Replication processing"></div><ol class="processing-steps" id="processing-steps"></ol><p class="processing-note" id="processing-note">The model uses the latest cached market data.</p></div></dialog>
+  <script>
+    // Search catalogs are the single source of truth for labels and stable future-facing IDs.
+    const ASSET_CATALOG = [
+      {
+        id: "currencies",
+        label: "Currencies",
+        assets: [
+          { id: "currency-dzd-usd", name: "Algerian Dinar", symbol: "DZD/USD" },
+          { id: "currency-ars-usd", name: "Argentine Peso", symbol: "ARS/USD" },
+          { id: "currency-bdt-usd", name: "Bangladeshi Taka", symbol: "BDT/USD" },
+          { id: "currency-brl-usd", name: "Brazilian Real", symbol: "BRL/USD" },
+          { id: "currency-cny-usd", name: "Chinese Yuan", symbol: "CNY/USD" },
+          { id: "currency-egp-usd", name: "Egyptian Pound", symbol: "EGP/USD" },
+          { id: "currency-etb-usd", name: "Ethiopian Birr", symbol: "ETB/USD" },
+          { id: "currency-ghs-usd", name: "Ghanaian Cedi", symbol: "GHS/USD" },
+          { id: "currency-inr-usd", name: "Indian Rupee", symbol: "INR/USD" },
+          { id: "currency-mmk-usd", name: "Myanmar Kyat", symbol: "MMK/USD" },
+          { id: "currency-npr-usd", name: "Nepalese Rupee", symbol: "NPR/USD" },
+          { id: "currency-ngn-usd", name: "Nigerian Naira", symbol: "NGN/USD" },
+          { id: "currency-pkr-usd", name: "Pakistani Rupee", symbol: "PKR/USD" },
+          { id: "currency-zar-usd", name: "South African Rand", symbol: "ZAR/USD" },
+          { id: "currency-lkr-usd", name: "Sri Lankan Rupee", symbol: "LKR/USD" },
+          { id: "currency-tnd-usd", name: "Tunisian Dinar", symbol: "TND/USD" },
+          { id: "currency-zwg-usd", name: "Zimbabwe Gold (ZiG)", symbol: "ZWG/USD" }
+        ]
+      },
+      {
+        id: "commodities",
+        label: "Commodities",
+        assets: [
+          { id: "commodity-brent", name: "Brent Crude Oil", symbol: "B", exchange: "ICE" },
+          { id: "commodity-cocoa", name: "Cocoa", symbol: "CC", exchange: "ICE" },
+          { id: "commodity-coffee", name: "Coffee", symbol: "KC", exchange: "ICE" },
+          { id: "commodity-copper", name: "Copper", symbol: "HG", exchange: "COMEX" },
+          { id: "commodity-corn", name: "Corn", symbol: "ZC", exchange: "CBOT" },
+          { id: "commodity-gold", name: "Gold", symbol: "GC", exchange: "COMEX" },
+          { id: "commodity-natural-gas", name: "Natural Gas", symbol: "NG", exchange: "NYMEX" },
+          { id: "commodity-platinum", name: "Platinum", symbol: "PL", exchange: "NYMEX" },
+          { id: "commodity-silver", name: "Silver", symbol: "SI", exchange: "COMEX" },
+          { id: "commodity-soybeans", name: "Soybeans", symbol: "ZS", exchange: "CBOT" },
+          { id: "commodity-wheat", name: "Wheat", symbol: "ZW", exchange: "CBOT" },
+          { id: "commodity-wti", name: "WTI Crude Oil", symbol: "CL", exchange: "NYMEX" }
+        ]
+      },
+      {
+        id: "global-companies",
+        label: "Equities · Major Global Companies",
+        assets: [
+          { id: "equity-alphabet", name: "Alphabet (Google)", symbol: "GOOGL" },
+          { id: "equity-amazon", name: "Amazon", symbol: "AMZN" },
+          { id: "equity-apple", name: "Apple", symbol: "AAPL" },
+          { id: "equity-berkshire-hathaway", name: "Berkshire Hathaway", symbol: "BRK.B" },
+          { id: "equity-broadcom", name: "Broadcom", symbol: "AVGO" },
+          { id: "equity-jpmorgan", name: "JPMorgan Chase", symbol: "JPM" },
+          { id: "equity-meta", name: "Meta Platforms", symbol: "META" },
+          { id: "equity-microsoft", name: "Microsoft", symbol: "MSFT" },
+          { id: "equity-nvidia", name: "NVIDIA", symbol: "NVDA" },
+          { id: "equity-tsmc", name: "Taiwan Semiconductor Manufacturing", symbol: "TSM" },
+          { id: "equity-tesla", name: "Tesla", symbol: "TSLA" },
+          { id: "equity-walmart", name: "Walmart", symbol: "WMT" }
+        ]
+      },
+      {
+        id: "other-stocks",
+        label: "Equities · Other Interesting Stocks",
+        assets: [
+          { id: "equity-asml", name: "ASML Holding", symbol: "ASML" },
+          { id: "equity-caterpillar", name: "Caterpillar", symbol: "CAT" },
+          { id: "equity-chevron", name: "Chevron", symbol: "CVX" },
+          { id: "equity-coinbase", name: "Coinbase Global", symbol: "COIN" },
+          { id: "equity-deere", name: "Deere & Company", symbol: "DE" },
+          { id: "equity-exxon", name: "Exxon Mobil", symbol: "XOM" },
+          { id: "equity-freeport", name: "Freeport-McMoRan", symbol: "FCX" },
+          { id: "equity-mercadolibre", name: "MercadoLibre", symbol: "MELI" },
+          { id: "equity-newmont", name: "Newmont", symbol: "NEM" },
+          { id: "equity-nu", name: "Nu Holdings", symbol: "NU" },
+          { id: "equity-palantir", name: "Palantir Technologies", symbol: "PLTR" },
+          { id: "equity-petrobras", name: "Petrobras", symbol: "PBR" },
+          { id: "equity-shopify", name: "Shopify", symbol: "SHOP" },
+          { id: "equity-southern-copper", name: "Southern Copper", symbol: "SCCO" },
+          { id: "equity-vale", name: "Vale", symbol: "VALE" }
+        ]
+      }
+    ];
+
+    // Countries are alphabetized and each entry carries its official display name and ISO currency code.
+    const MARKET_CATALOG = [
+      { id: "market-algeria", country: "Algeria", currencyName: "Algerian Dinar", currencyCode: "DZD" },
+      { id: "market-argentina", country: "Argentina", currencyName: "Argentine Peso", currencyCode: "ARS" },
+      { id: "market-bangladesh", country: "Bangladesh", currencyName: "Bangladeshi Taka", currencyCode: "BDT" },
+      { id: "market-brazil", country: "Brazil", currencyName: "Brazilian Real", currencyCode: "BRL" },
+      { id: "market-china", country: "China", currencyName: "Chinese Yuan", currencyCode: "CNY" },
+      { id: "market-egypt", country: "Egypt", currencyName: "Egyptian Pound", currencyCode: "EGP" },
+      { id: "market-ethiopia", country: "Ethiopia", currencyName: "Ethiopian Birr", currencyCode: "ETB" },
+      { id: "market-ghana", country: "Ghana", currencyName: "Ghanaian Cedi", currencyCode: "GHS" },
+      { id: "market-india", country: "India", currencyName: "Indian Rupee", currencyCode: "INR" },
+      { id: "market-myanmar", country: "Myanmar", currencyName: "Myanmar Kyat", currencyCode: "MMK" },
+      { id: "market-nepal", country: "Nepal", currencyName: "Nepalese Rupee", currencyCode: "NPR" },
+      { id: "market-nigeria", country: "Nigeria", currencyName: "Nigerian Naira", currencyCode: "NGN" },
+      { id: "market-pakistan", country: "Pakistan", currencyName: "Pakistani Rupee", currencyCode: "PKR" },
+      { id: "market-south-africa", country: "South Africa", currencyName: "South African Rand", currencyCode: "ZAR" },
+      { id: "market-sri-lanka", country: "Sri Lanka", currencyName: "Sri Lankan Rupee", currencyCode: "LKR" },
+      { id: "market-tunisia", country: "Tunisia", currencyName: "Tunisian Dinar", currencyCode: "TND" },
+      { id: "market-zimbabwe", country: "Zimbabwe", currencyName: "Zimbabwe Gold (ZiG)", currencyCode: "ZWG" }
+    ];
+
+    // Editable source of truth for assumptions presented with the setup preview.
+    const MODEL_ASSUMPTIONS = [
+      { label: "Transaction costs", detail: "Assumed to be zero." },
+      { label: "Short selling", detail: "Not allowed; every portfolio weight is at least 0%." },
+      { label: "Investment", detail: "Fully invested; portfolio weights sum to exactly 100%." }
+    ];
+
+    // Flatten catalog groups only for search; grouped definitions remain the editable source of truth.
+    const TARGET_CURRENCIES = [
+      { id: "currency-usd", name: "US Dollar", symbol: "USD" },
+      { id: "currency-eur", name: "Euro", symbol: "EUR" },
+      { id: "currency-gbp", name: "British Pound", symbol: "GBP" },
+      { id: "currency-cad", name: "Canadian Dollar", symbol: "CAD" },
+      { id: "currency-aud", name: "Australian Dollar", symbol: "AUD" }
+    ];
+    const targetOptions = TARGET_CURRENCIES.slice(0, 1).concat([{id:"equity-apple",name:"Apple",symbol:"AAPL"}]).map((asset) => ({
+      ...asset, group: asset.symbol === "AAPL" ? "Equity" : "Currency", detail: asset.symbol
+    }));
+    for (const [buttonId, symbol] of [["currency-target", "USD"], ["equity-target", "AAPL"]]) {
+      document.getElementById(buttonId).addEventListener("click", () => {
+        selectedTarget = targetOptions.find(target => target.symbol === symbol);
+        targetSearch.value = selectedTarget.name;
+        targetSearch.setCustomValidity("");
+        updatePairPreview();
+        resetResults();
+      });
+    }
+    const marketOptions = MARKET_CATALOG.filter(market => ["Brazil", "Pakistan"].includes(market.country)).map((market) => ({
+      ...market,
+      name: market.country,
+      detail: `${market.currencyName} (${market.currencyCode})`
+    }));
+
+    // Current form state; optimization preferences are not active model inputs.
+    const equityModeButtons = [...document.querySelectorAll("[data-equity-mode]")];
+    const targetSearch = document.getElementById("target-search");
+    const marketSearch = document.getElementById("market-search");
+    let selectedTarget = null;
+    let selectedMarket = null;
+    let selectedCurrency = null;
+    let equityMode = "auto";
+
+    // Until accounts exist, runs are saved only in this browser under an anonymous prototype key.
+    const HISTORY_KEY = "proxyinvest.prototype.runHistory.v1";
+    const PREFERENCES_KEY = "proxyinvest.prototype.profile.v1";
+    const TRASH_KEY = "proxyinvest.prototype.trash.v1";
+    const HISTORY_SELECTION_KEY = "proxyinvest.prototype.historySelection.v1";
+    const MAX_HISTORY_TILES = 4;
+    let historySelectedIds = [];
+    let activeHistoryRunId = null;
+    let activeDashboardRun = null;
+    function readPreferences() {
+      try { return JSON.parse(localStorage.getItem(PREFERENCES_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    function savePreferences(patch) {
+      const preferences = { ...readPreferences(), ...patch };
+      try { localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences)); } catch { /* Storage may be unavailable in private contexts. */ }
+      document.getElementById("profile-saved").textContent = "Preference saved on this device.";
+    }
+    function showPage(page) {
+      document.querySelectorAll("[data-page-view]").forEach((view) => { view.hidden = view.dataset.pageView !== page; });
+      document.querySelectorAll(".site-nav [data-page]").forEach((button) => {
+        if (button.dataset.page === page) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
+      if (page === "history") renderRunHistory();
+    }
+    function runName(run) { return run.name || `${run.target} · ${run.market}`; }
+    function readRunHistory() {
+      try {
+        const runs = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        let changed = false;
+        runs.forEach((run, index) => { if (!run.runId) { run.runId = `legacy-${index}-${String(run.date || "").replace(/\W/g, "")}-${run.target}-${run.market}`; changed = true; } });
+        if (changed) localStorage.setItem(HISTORY_KEY, JSON.stringify(runs));
+        return runs;
+      } catch { return []; }
+    }
+    function renderRunHistory() {
+      const runs = readRunHistory();
+      const shortList = (element, limit) => {
+        if (!runs.length) { element.innerHTML = '<div class="history-empty">Your generated runs will appear here.</div>'; return; }
+        element.innerHTML = runs.slice(0, limit).map((run, index) => `<button type="button" class="history-item" data-run-index="${index}"><span><strong>${escapeHTML(runName(run))}</strong><span>${escapeHTML(run.pair)} · ${escapeHTML(run.amount)} · ${escapeHTML(run.date)}</span></span><span>View →</span></button>`).join("");
+      };
+      shortList(document.getElementById("history-list"), 5);
+      historySelectedIds = [...new Set(historySelectedIds)].filter(id => runs.some(run => run.runId === id)).slice(0, MAX_HISTORY_TILES);
+      try { localStorage.setItem(HISTORY_SELECTION_KEY, JSON.stringify(historySelectedIds)); } catch {}
+      const picker = document.getElementById("full-history-list");
+      if (!runs.length) picker.innerHTML = '<div class="history-empty">No runs saved yet. Generate a report on the Dashboard to start your history.</div>';
+      else picker.innerHTML = runs.map((run) => `<div class="history-pick"><label class="history-pick-label"><input type="checkbox" data-history-select="${escapeHTML(run.runId)}" ${historySelectedIds.includes(run.runId) ? "checked" : ""}><span><strong>${escapeHTML(runName(run))}</strong><small>${escapeHTML(run.pair)} · ${escapeHTML(run.amount)} · ${escapeHTML(run.date)}</small></span></label><button type="button" class="icon-button" data-run-menu="${escapeHTML(run.runId)}" aria-label="Run actions">⋯</button></div>`).join("");
+      document.getElementById("selection-count").textContent = `${historySelectedIds.length} / ${MAX_HISTORY_TILES} selected`;
+      const toggleAll = document.getElementById("toggle-all-runs");
+      const latestIds = runs.slice(0, MAX_HISTORY_TILES).map(run => run.runId);
+      toggleAll.disabled = !latestIds.length || (historySelectedIds.length === latestIds.length && latestIds.every(id => historySelectedIds.includes(id)));
+      document.getElementById("clear-all-runs").disabled = !historySelectedIds.length;
+      document.getElementById("history-workspace").classList.toggle("has-tiles",historySelectedIds.length>0);
+      document.getElementById("quick-display").hidden = !historySelectedIds.length;
+      document.getElementById("history-tile-grid").hidden = !historySelectedIds.length;
+      document.getElementById("history-tile-grid").innerHTML = historySelectedIds.map((id) => runs.find((run) => run.runId === id)).filter(Boolean).map((run) => renderHistoryTile(run)).join("") || (runs.length ? '<div class="history-empty overview-empty">Select a saved run above to add its report tile here.</div>' : "");
+      if (!document.getElementById("history-detail").hidden) renderHistoryDetail(runs);
+    }
+    function overviewChart(run) {
+      const syntheticData = run.snapshot?.backtest || resolveSavedRun(run).syntheticData;
+      const values = syntheticData.targetIndex;
+      const portfolio = syntheticData.portfolioIndex;
+      const all = [...values, ...portfolio];
+      const min = Math.min(...all), max = Math.max(...all);
+      const points = (series) => series.map((value, index) => `${(index / (series.length - 1) * 280).toFixed(1)},${(58 - (value - min) / (max - min || 1) * 48).toFixed(1)}`).join(" ");
+      return `<svg class="tile-chart" viewBox="0 0 280 72" role="img" aria-label="Compact performance paths"><line x1="0" y1="58" x2="280" y2="58" class="tile-baseline"/><polyline points="${points(values)}" class="tile-target"/><polyline points="${points(portfolio)}" class="tile-portfolio-line"/></svg>`;
+    }
+    function renderHistoryTile(run) {
+      const metrics = run.snapshot?.backtest?.metrics || resolveSavedRun(run).metrics;
+      return `<article class="history-tile panel"><div class="tile-heading"><div><span class="tile-kicker">${escapeHTML(run.date || "Saved run")}</span><h2>${escapeHTML(runName(run))} <span>· ${escapeHTML(run.pair || run.target)}</span></h2></div><button type="button" class="icon-button" aria-label="Remove ${escapeHTML(run.pair || run.target)} from overview" data-remove-run="${escapeHTML(run.runId)}">×</button></div>${overviewChart(run)}<div class="tile-metrics"><div><span>Correlation</span><strong>${(metrics.correlation?.toFixed(2) ?? "—")}</strong></div><div><span>Tracking error</span><strong>${formatPercent(metrics.trackingError, 1)}</strong></div><div><span>Return gap</span><strong>${`${metrics.cumulativeGap.toFixed(1)}%`}</strong></div></div><div class="tile-portfolio"><span>${escapeHTML(run.amount || "BRL 100,000")} · ${run.equityCount || "Auto"} equities</span><span class="sample-badge">${run.snapshot?.backtest ? "Historical" : "Synthetic"}</span></div><button type="button" class="tile-report-button" data-history-open="${escapeHTML(run.runId)}">View full report <span aria-hidden="true">→</span></button></article>`;
+    }
+    function renderHistoryDetail(runs = readRunHistory()) {
+      const current = runs.find((run) => run.runId === activeHistoryRunId) || runs[0];
+      const nav = document.getElementById("history-run-nav");
+      if (!current) { nav.innerHTML = '<div class="history-empty">No saved runs yet.</div>'; document.getElementById("history-report").innerHTML = ""; return; }
+      activeHistoryRunId = current.runId;
+      nav.innerHTML = `<h2>Saved runs <span>${runs.length}</span></h2>${runs.map((run) => `<div class="history-nav-row"><button type="button" class="history-nav-item ${run.runId === current.runId ? "is-current" : ""}" data-history-detail="${escapeHTML(run.runId)}" aria-current="${run.runId === current.runId ? "true" : "false"}"><strong>${escapeHTML(runName(run))}</strong><span>${escapeHTML(run.amount || "")} · ${escapeHTML(run.date || "")}</span></button><button type="button" class="icon-button" data-run-menu="${escapeHTML(run.runId)}" aria-label="Run actions">⋯</button></div>`).join("")}`;
+      const report = document.getElementById("history-report");
+      report.innerHTML = renderReportMarkup(current);
+      attachReportInteractions(report);
+    }
+    function updatePairPreview() {
+      for (const [buttonId, symbol] of [["currency-target", "USD"], ["equity-target", "AAPL"]]) {
+        const button = document.getElementById(buttonId);
+        const active = selectedTarget?.symbol === symbol || (!selectedTarget && symbol === "USD");
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+      const preview = document.getElementById("pair-preview");
+      const steps = [["flow-market",selectedMarket,selectedMarket ? `${selectedMarket.country} · ${selectedMarket.currencyCode}` : "Choose a market"],["flow-target",selectedTarget,selectedTarget ? `${selectedTarget.symbol} exposure` : "Choose a target"],["flow-pair",selectedMarket && selectedTarget,selectedMarket && selectedTarget ? `${selectedTarget.symbol}/${selectedMarket.currencyCode}` : "Awaiting inputs"]];
+      steps.forEach(([id,ready,label])=>{const el=document.getElementById(id);el.classList.toggle('is-ready',!!ready);el.querySelector('strong').textContent=label;});
+      document.getElementById('preview-status').textContent=selectedMarket&&selectedTarget?'Ready to generate your replication report.':selectedMarket?'Now choose your target.':selectedTarget?'Now choose your local market.':'Choose your market and target to get started.';
+
+      const summary = document.getElementById("exposure-summary");
+      summary.innerHTML = selectedMarket && selectedTarget
+        ? `You’re exploring <strong>${escapeHTML(selectedTarget.symbol)} exposure</strong> through equities available in <strong>${escapeHTML(selectedMarket.country)}</strong> (${escapeHTML(selectedMarket.currencyCode)}).`
+        : selectedMarket
+          ? `You’re exploring foreign currency exposure through equities available in <strong>${escapeHTML(selectedMarket.country)}</strong>. Choose a target currency to continue.`
+          : "Choose a market and target currency to preview your replication.";
+      summary.classList.remove('summary-pulse'); void summary.offsetWidth; summary.classList.add('summary-pulse');
+      if (selectedMarket && selectedTarget) {
+        const pair = `${selectedTarget.symbol}/${selectedMarket.currencyCode}`;
+        preview.innerHTML = `Derived exposure: <strong>${escapeHTML(pair)}</strong> · replicated with ${escapeHTML(selectedMarket.country)} equities.`;
+      } else if (selectedMarket) {
+        preview.textContent = `Choose a target currency; the pair will use ${selectedMarket.currencyCode} as the local currency.`;
+      } else {
+        preview.textContent = "Select a market and target currency to see the derived exposure pair.";
+      }
+    }
+
+    // Clear the selection preview whenever the user changes an input.
+    function resetResults() {
+      const hasReport = document.getElementById("result-content").classList.contains("visible");
+      document.getElementById("recalc-notice").hidden = !hasReport;
+    }
+
+    // Render grouped results while keeping the full catalog searchable by name or identifier.
+    function renderSuggestions(input, list, options, getSearchText, onSelect) {
+      const query = input.value.trim().toLocaleLowerCase();
+      const matches = options.filter((option) => getSearchText(option).toLocaleLowerCase().includes(query));
+      list.replaceChildren();
+      if (matches.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "suggestion-empty";
+        empty.textContent = "No matches. Try another search.";
+        list.append(empty);
+      } else {
+        let currentGroup = null;
+        matches.forEach((option) => {
+          if (option.group && option.group !== currentGroup) {
+            const heading = document.createElement("div");
+            heading.className = "suggestion-group";
+            heading.setAttribute("role", "presentation");
+            heading.textContent = option.group;
+            list.append(heading);
+            currentGroup = option.group;
+          }
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "suggestion";
+          button.setAttribute("role", "option");
+          button.innerHTML = `<span class="suggestion-name"></span><span class="suggestion-type"></span>`;
+          button.querySelector(".suggestion-name").textContent = option.name;
+          button.querySelector(".suggestion-type").textContent = option.detail || "";
+          button.addEventListener("click", () => onSelect(option));
+          list.append(button);
+        });
+      }
+      list.classList.add("open");
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    function closeSuggestions(input, list) {
+      list.classList.remove("open");
+      input.setAttribute("aria-expanded", "false");
+    }
+
+    function connectSearch(input, list, options, getSearchText, onSelect, onEdit) {
+      const show = () => renderSuggestions(input, list, options, getSearchText, onSelect);
+      input.addEventListener("focus", show);
+      input.addEventListener("input", () => {
+        onEdit();
+        show();
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeSuggestions(input, list);
+        } else if (event.key === "ArrowDown" && list.classList.contains("open")) {
+          event.preventDefault();
+          list.querySelector(".suggestion")?.focus();
+        } else if (event.key === "Enter" && list.classList.contains("open")) {
+          const firstSuggestion = list.querySelector(".suggestion");
+          if (firstSuggestion) {
+            event.preventDefault();
+            firstSuggestion.click();
+          }
+        }
+      });
+    }
+
+    // Close autocomplete menus when the user clicks outside either search field.
+    document.addEventListener("click", (event) => {
+      if (!targetSearch.parentElement.contains(event.target)) {
+        closeSuggestions(targetSearch, document.getElementById("target-suggestions"));
+      }
+      if (!marketSearch.parentElement.contains(event.target)) {
+        closeSuggestions(marketSearch, document.getElementById("market-suggestions"));
+      }
+    });
+
+    // Connect each autocomplete to its catalog and keep selected objects explicit.
+    connectSearch(
+      targetSearch,
+      document.getElementById("target-suggestions"),
+      targetOptions,
+      (option) => `${option.id} ${option.name} ${option.symbol} ${option.exchange} ${option.group}`,
+      (option) => {
+        selectedTarget = option;
+        targetSearch.value = option.name;
+        targetSearch.setCustomValidity("");
+        closeSuggestions(targetSearch, document.getElementById("target-suggestions"));
+        updatePairPreview();
+        resetResults();
+      },
+      () => {
+        selectedTarget = null;
+        updatePairPreview();
+        targetSearch.setCustomValidity("Choose a target from the suggestions.");
+        resetResults();
+      }
+    );
+
+    connectSearch(
+      marketSearch,
+      document.getElementById("market-suggestions"),
+      marketOptions,
+      (option) => `${option.id} ${option.country} ${option.currencyName} ${option.currencyCode}`,
+      (option) => {
+        selectedMarket = option;
+        selectedCurrency = option.currencyCode;
+        marketSearch.value = option.name;
+        marketSearch.setCustomValidity("");
+        document.getElementById("currency-value").textContent = `${selectedCurrency} · ${option.currencyName}`;
+        document.getElementById("universe-value").textContent = `· ${option.country} equities`;
+        document.getElementById("amount-currency").textContent = selectedCurrency;
+        document.getElementById("default-amount").textContent = formatAmount(100000);
+        closeSuggestions(marketSearch, document.getElementById("market-suggestions"));
+        updatePairPreview();
+        resetResults();
+      },
+      () => {
+        selectedMarket = null;
+        selectedCurrency = null;
+        document.getElementById("currency-value").textContent = "—";
+        document.getElementById("universe-value").textContent = "";
+        document.getElementById("amount-currency").textContent = "—";
+        document.getElementById("default-amount").textContent = "100,000";
+        updatePairPreview();
+        marketSearch.setCustomValidity("Choose a market from the suggestions.");
+        resetResults();
+      }
+    );
+
+    // Form controls: equity count preference and default/custom investment amount.
+    equityModeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        equityMode = button.dataset.equityMode;
+        equityModeButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        const manualCount = document.getElementById("manual-count");
+        document.getElementById("equity-count").required = equityMode === "manual";
+        manualCount.hidden = equityMode !== "manual";
+        document.getElementById("equity-help").textContent = equityMode === "auto"
+          ? "The optimizer chooses the holdings from the available universe."
+          : "Choose how many placeholder equities to display.";
+        resetResults();
+      });
+    });
+
+    const amountInput = document.getElementById("investment-amount");
+    document.getElementById("custom-amount-button").addEventListener("click", (event) => {
+      document.getElementById("amount-default").hidden = true;
+      document.getElementById("custom-amount").hidden = false;
+      amountInput.required = true;
+      event.currentTarget.setAttribute("aria-expanded", "true");
+      amountInput.focus();
+      resetResults();
+    });
+    document.getElementById("default-amount-button").addEventListener("click", () => {
+      document.getElementById("custom-amount").hidden = true;
+      document.getElementById("amount-default").hidden = false;
+      amountInput.required = false;
+      amountInput.value = "";
+      document.getElementById("custom-amount-button").setAttribute("aria-expanded", "false");
+      resetResults();
+    });
+    amountInput.addEventListener("input", resetResults);
+    document.getElementById("equity-count").addEventListener("input", resetResults);
+
+    // Amounts are shown in the selected ISO currency; this formats only and does not convert values.
+    function formatAmount(amount) {
+      const formattedAmount = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(amount);
+      return selectedCurrency ? `${selectedCurrency} ${formattedAmount}` : formattedAmount;
+    }
+
+    // Escape catalog values before inserting them into generated report markup.
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    // Deterministic pseudo-random values keep a chosen demo run repeatable without market data.
+    function seededRandom(seed) {
+      let state = seed >>> 0;
+      return () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    }
+
+    function makeSyntheticData(seedText) {
+      let seed = 2166136261;
+      for (const character of seedText) {
+        seed = Math.imul(seed ^ character.charCodeAt(0), 16777619) >>> 0;
+      }
+      const targetRandom = seededRandom(seed);
+      const residualRandom = seededRandom(seed ^ 0x9e3779b9);
+      const targetReturns = Array.from({ length: 35 }, () => 0.001 + (targetRandom() - 0.5) * 0.07);
+      const portfolioReturns = targetReturns.map((targetReturn) =>
+        targetReturn * 0.78 + (residualRandom() - 0.5) * 0.035 + 0.001
+      );
+      const toIndex = (returns) => returns.reduce((series, monthlyReturn) => {
+        series.push(series[series.length - 1] * (1 + monthlyReturn));
+        return series;
+      }, [100]);
+      return { targetReturns, portfolioReturns, targetIndex: toIndex(targetReturns), portfolioIndex: toIndex(portfolioReturns) };
+    }
+
+    // These summaries describe only the invented return series above, not actual asset history.
+    function calculateDemoMetrics(targetReturns, portfolioReturns, targetIndex, portfolioIndex) {
+      const average = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+      const targetMean = average(targetReturns);
+      const portfolioMean = average(portfolioReturns);
+      const differences = targetReturns.map((value, index) => portfolioReturns[index] - value);
+      const trackingMean = average(differences);
+      const targetSquared = targetReturns.reduce((sum, value) => sum + (value - targetMean) ** 2, 0);
+      const portfolioSquared = portfolioReturns.reduce((sum, value) => sum + (value - portfolioMean) ** 2, 0);
+      const covariance = targetReturns.reduce((sum, value, index) =>
+        sum + (value - targetMean) * (portfolioReturns[index] - portfolioMean), 0);
+      const trackingSquared = differences.reduce((sum, value) => sum + (value - trackingMean) ** 2, 0);
+      let peak = portfolioIndex[0];
+      let maxDrawdown = 0;
+      portfolioIndex.forEach((value) => {
+        peak = Math.max(peak, value);
+        maxDrawdown = Math.min(maxDrawdown, (value / peak - 1) * 100);
+      });
+      const degreesOfFreedom = targetReturns.length - 1;
+      return {
+        correlation: covariance / Math.sqrt(targetSquared * portfolioSquared),
+        trackingError: Math.sqrt(trackingSquared / degreesOfFreedom * 12) * 100,
+        targetAverageReturn: targetMean * 100,
+        portfolioAverageReturn: portfolioMean * 100,
+        targetVariance: targetSquared / degreesOfFreedom * 10000,
+        portfolioVariance: portfolioSquared / degreesOfFreedom * 10000,
+        targetAnnualizedVolatility: Math.sqrt(targetSquared / degreesOfFreedom) * 100 * Math.sqrt(12),
+        portfolioAnnualizedVolatility: Math.sqrt(portfolioSquared / degreesOfFreedom) * 100 * Math.sqrt(12),
+        maxDrawdown,
+        cumulativeGap: portfolioIndex[portfolioIndex.length - 1] - targetIndex[targetIndex.length - 1]
+      };
+    }
+
+    // Convert index levels to SVG coordinates for the illustrative report chart.
+    function pointsFor(series, width, height, min, max) {
+      return series.map((value, index) => {
+        const x = index / (series.length - 1) * width;
+        const y = height - (value - min) / (max - min) * height;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+    }
+
+    function renderChart(targetIndex, portfolioIndex, dates = []) {
+      return `<div class="chart-shell" data-dates='${JSON.stringify(dates)}' data-target="${targetIndex.join(',')}" data-portfolio="${portfolioIndex.join(',')}"><div class="chart-readout" aria-live="off"></div><svg class="chart" viewBox="0 0 760 294" role="group" aria-label="Illustrative performance chart"></svg><div class="chart-tooltip" role="status"></div><div class="chart-legend-inline"></div></div>`;
+    }
+    function connectChartInspector(root=document){
+      const shell=root.querySelector('.chart-shell');if(!shell)return;
+      const target=shell.dataset.target.split(',').map(Number),portfolio=shell.dataset.portfolio.split(',').map(Number),gap=portfolio.map((v,i)=>v-target[i]);
+      const svg=shell.querySelector('svg'),readout=shell.querySelector('.chart-readout'),tip=shell.querySelector('.chart-tooltip'),legend=shell.querySelector('.chart-legend-inline');
+      const controls=root.querySelectorAll('[data-chart-mode]');let mode='performance',index=target.length-1;
+      const x0=52,x1=746,y0=14,y1=258;
+      const dates=JSON.parse(shell?.dataset.dates||'[]');
+      const date=i=>dates[i] || new Intl.DateTimeFormat('en',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(2023,i,1)));
+      const signed=v=>`${v>0?'+':''}${v.toFixed(1)}`;
+      function draw(){
+        const vals=mode==='gap'?[0,...gap]:[...target,...portfolio];let min=Math.min(...vals),max=Math.max(...vals);const pad=Math.max((max-min)*.12,1);min-=pad;max+=pad;
+        const span=max-min,raw=span/4,pow=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(n=>n*pow>=raw)*pow;min=Math.floor(min/step)*step;max=Math.ceil(max/step)*step;
+        const x=i=>x0+i/(target.length-1)*(x1-x0),y=v=>y1-(v-min)/(max-min)*(y1-y0),pts=a=>a.map((v,i)=>`${x(i).toFixed(2)},${y(v).toFixed(2)}`).join(' ');
+        let grid='';for(let v=min;v<=max+step/100;v+=step){grid+=`<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${x0-10}" y="${y(v)+4}" text-anchor="end" class="chart-axes">${Number(v.toFixed(2))}${mode==='gap'?'':''}</text>`;}
+        const ticks=[0,12,24,target.length-1].filter((v,i,a)=>v<target.length&&a.indexOf(v)===i).map(i=>`<text x="${x(i)}" y="282" text-anchor="${i===0?'start':i===target.length-1?'end':'middle'}" class="chart-axes">${date(i)}</text>`).join('');
+        let lines=mode==='gap'?`<line x1="${x0}" x2="${x1}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-dasharray="4 4"/><polygon points="${x0},${y(0)} ${pts(gap)} ${x1},${y(0)}" fill="var(--green)" class="chart-area"/><polyline points="${pts(gap)}" stroke="var(--green)" stroke-width="2.5" fill="none"/>`:`<polygon points="${x0},${y1} ${pts(portfolio)} ${x1},${y1}" fill="var(--green)" class="chart-area"/><polyline points="${pts(target)}" stroke="#8b9a92" stroke-dasharray="5 5" stroke-width="2" fill="none"/><polyline points="${pts(portfolio)}" stroke="var(--green)" stroke-width="2.7" fill="none"/>`;
+        svg.innerHTML=grid+ticks+`<g class="chart-reveal">${lines}</g><line class="chart-crosshair" y1="${y0}" y2="${y1}" stroke="var(--muted)" stroke-dasharray="3 4"/><circle class="chart-focus-dot dot-a" r="4" fill="var(--paper)" stroke="${mode==='gap'?'var(--green)':'#8b9a92'}" stroke-width="2"/><circle class="chart-focus-dot dot-b" r="4.5" fill="var(--green)" stroke="var(--paper)" stroke-width="1.5" ${mode==='gap'?'visibility="hidden"':''}/><rect class="chart-hit-area" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="transparent" tabindex="0" role="slider" aria-label="Inspect historical values" aria-valuemin="0" aria-valuemax="${target.length-1}"/>`;
+        legend.innerHTML=mode==='gap'?'<span><i></i>Portfolio minus target (%)</span>':'<span><i class="target"></i>Target</span><span><i></i>Replication portfolio</span>';
+        const hit=svg.querySelector('.chart-hit-area');
+        function update(i,ev){index=Math.max(0,Math.min(target.length-1,i));const xx=x(index),a=svg.querySelector('.dot-a'),b=svg.querySelector('.dot-b'),cross=svg.querySelector('.chart-crosshair');cross.setAttribute('x1',xx);cross.setAttribute('x2',xx);a.setAttribute('cx',xx);a.setAttribute('cy',y(mode==='gap'?gap[index]:target[index]));b.setAttribute('cx',xx);b.setAttribute('cy',y(portfolio[index]));hit.setAttribute('aria-valuenow',index);hit.setAttribute('aria-valuetext',`${date(index)}, target ${target[index].toFixed(1)}, portfolio ${portfolio[index].toFixed(1)}, gap ${signed(gap[index])}%`);
+          readout.innerHTML=`<span class="readout-date">${date(index)}</span><span>Target <b>${target[index].toFixed(1)}</b></span><span>Portfolio <b>${portfolio[index].toFixed(1)}</b></span><span>Gap <b>${signed(gap[index])}%</b></span>`;
+          if(ev&&ev.pointerType!=='touch'){const rect=shell.getBoundingClientRect();tip.innerHTML=`<strong>${date(index)}</strong><br>Target ${target[index].toFixed(1)}<br>Portfolio ${portfolio[index].toFixed(1)}<br>Gap ${signed(gap[index])}%`;tip.style.display='block';tip.style.left=Math.max(5,Math.min(ev.clientX-rect.left+14,shell.clientWidth-tip.offsetWidth-5))+'px';tip.style.top=Math.max(35,ev.clientY-rect.top-tip.offsetHeight-10)+'px';}
+        }
+        function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const pos=p.matrixTransform(svg.getScreenCTM().inverse());update(Math.round((pos.x-x0)/(x1-x0)*(target.length-1)),e);}
+        hit.addEventListener('pointermove',point);hit.addEventListener('pointerdown',point);hit.addEventListener('pointerleave',()=>{tip.style.display='none'});hit.addEventListener('keydown',e=>{let i=index;if(e.key==='ArrowLeft'||e.key==='ArrowDown')i--;else if(e.key==='ArrowRight'||e.key==='ArrowUp')i++;else if(e.key==='Home')i=0;else if(e.key==='End')i=target.length-1;else return;e.preventDefault();update(i)});update(index);
+      }
+      controls.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.chartMode;controls.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));tip.style.display='none';draw()}));draw();
+    }
+
+    // Create non-negative placeholder weights whose displayed tenths sum to exactly 100.0%.
+    function makeDemoWeights(seed, equityCount) {
+      const random = seededRandom(seed ^ 0x85ebca6b);
+      const scores = Array.from({ length: equityCount }, () => 0.2 + random());
+      const scoreTotal = scores.reduce((sum, value) => sum + value, 0);
+      const rawTenths = scores.map((score) => score / scoreTotal * 1000);
+      const tenths = rawTenths.map(Math.floor);
+      let remainder = 1000 - tenths.reduce((sum, value) => sum + value, 0);
+      const remainderOrder = rawTenths
+        .map((value, index) => ({ index, fraction: value - tenths[index] }))
+        .sort((left, right) => right.fraction - left.fraction);
+      for (let index = 0; index < remainder; index += 1) {
+        tenths[remainderOrder[index].index] += 1;
+      }
+      return tenths.map((value) => value / 10);
+    }
+
+    function formatPercent(value, digits) {
+      return `${Number(value.toFixed(digits)).toFixed(digits)}%`;
+    }
+
+    // Render placeholder equities rather than implying country-specific listings are connected.
+    function renderDemoHoldings(seed, equityCount, investmentAmount, currencyCode = selectedCurrency) {
+      const weights = makeDemoWeights(seed, equityCount);
+      const formatMoney = (amount) => `${currencyCode} ${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(amount)}`;
+      return weights.map((weight, index) => {
+        const label = String(index + 1).padStart(2, "0");
+        return `<div class="holding-row" data-holding="${index}" tabindex="0">
+          <div class="holding-company"><i class="holding-swatch" style="background:${allocationColor(index)}"></i>Sample Equity ${label}<span class="holding-ticker">DEMO-${label}</span></div>
+          <div class="holding-weight">${weight.toFixed(1)}%</div>
+          <div class="weight-track" aria-hidden="true"><div class="weight-fill" style="width:${weight}%"></div></div>
+          <div class="holding-amount">${formatMoney(investmentAmount * weight / 100)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function allocationColor(i){return ['#176b4a','#69a889','#aac9b0','#457f79','#c3ae75','#7895ac','#817c9d','#9eb7b3'][i%8];}
+    function renderAllocation(seed,count,amount,currency){
+      const weights=makeDemoWeights(seed,count),circ=2*Math.PI*60;let offset=0;
+      const arcs=weights.map((w,i)=>{const len=w/100*circ;const arc=`<circle class="allocation-segment" data-segment="${i}" tabindex="0" role="button" aria-label="Sample Equity ${i+1}, ${w.toFixed(1)} percent" cx="85" cy="85" r="60" fill="none" stroke="${allocationColor(i)}" stroke-width="18" stroke-dasharray="${Math.max(0,len-1.5)} ${circ-Math.max(0,len-1.5)}" stroke-dashoffset="${-offset}" transform="rotate(-90 85 85)"/>`;offset+=len;return arc}).join('');
+      return `<div class="allocation-layout"><svg class="allocation-donut" viewBox="0 0 170 170" role="group" aria-label="Portfolio allocation"><circle cx="85" cy="85" r="60" stroke="var(--line)" stroke-width="18" fill="none"/>${arcs}<text x="85" y="83" text-anchor="middle" class="allocation-center">100%</text><text x="85" y="100" text-anchor="middle" class="allocation-center-sub">${count} holdings</text></svg><div>${renderDemoHoldings(seed,count,amount,currency)}</div></div>`;
+    }
+    function connectAllocation(root){const wrap=root.querySelector('.allocation-layout');if(!wrap)return;const rows=[...wrap.querySelectorAll('[data-holding]')],arcs=[...wrap.querySelectorAll('[data-segment]')],center=wrap.querySelector('.allocation-center'),sub=wrap.querySelector('.allocation-center-sub');let pinned=-1;function select(i){wrap.classList.toggle('has-active',i>=0);rows.forEach((e,j)=>e.classList.toggle('active',i===j));arcs.forEach((e,j)=>e.classList.toggle('active',i===j));center.textContent=i>=0?rows[i].querySelector('.holding-weight').textContent:'100%';sub.textContent=i>=0?`Equity ${String(i+1).padStart(2,'0')}`:`${rows.length} holdings`;}
+      [...rows,...arcs].forEach(e=>{const i=Number(e.dataset.holding??e.dataset.segment);e.addEventListener('mouseenter',()=>select(i));e.addEventListener('mouseleave',()=>select(pinned));e.addEventListener('focus',()=>select(i));e.addEventListener('blur',()=>select(pinned));e.addEventListener('click',()=>{pinned=pinned===i?-1:i;select(pinned)});e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pinned=pinned===i?-1:i;select(pinned)}else if(ev.key==='Escape'){pinned=-1;select(-1)}})});
+    }
+    function seedForTargetMarket(target, market) {
+      const seedText = `${target.id}|${market.id}`;
+      let seed = 0;
+      for (const character of seedText) seed = (Math.imul(seed, 31) + character.charCodeAt(0)) >>> 0;
+      return { seedText, seed };
+    }
+    function resolveSavedRun(run) {
+      const target = targetOptions.find((item) => item.symbol === run.target) || targetOptions[0];
+      const market = marketOptions.find((item) => item.country === run.market) || marketOptions[0];
+      const { seedText, seed } = seedForTargetMarket(target, market);
+      const equityModeSaved = run.equityMode || "auto";
+      const equityCount = Number(run.equityCount) || (2 + seed % 3);
+      const investmentAmount = Number(run.amountValue) || 100000;
+      const pair = run.pair || `${target.symbol}/${market.currencyCode}`;
+      const amountLabel = run.amount || `${market.currencyCode} ${new Intl.NumberFormat(undefined).format(investmentAmount)}`;
+      const equityCountLabel = `${equityCount} ${equityCount === 1 ? "equity" : "equities"} (${equityModeSaved})`;
+      const syntheticData = run.snapshot?.syntheticData || makeSyntheticData(seedText);
+      const metrics = calculateDemoMetrics(syntheticData.targetReturns, syntheticData.portfolioReturns, syntheticData.targetIndex, syntheticData.portfolioIndex);
+      return { target, market, seedText, seed, equityMode: equityModeSaved, equityCount, investmentAmount, pair, amountLabel, equityCountLabel, syntheticData, metrics };
+    }
+    function metricHelp(label, copy) {
+      return `<span class="metric-term"><span>${label}</span><button type="button" class="metric-help" aria-label="About ${label}" aria-expanded="false" data-tip="${escapeHTML(copy)}">i</button></span>`;
+    }
+    function renderHistoricalReport(run) {
+      const data = run.snapshot.backtest;
+      const metrics = data.metrics;
+      const format = value => value === null ? "—" : value.toFixed(2);
+      const display = (label, value, unit = "") =>
+        `<div class="metric"><span class="metric-label">${label}</span><strong class="metric-value">${format(value)}${value === null ? "" : unit}</strong></div>`;
+      const holdings = data.holdings.map(({ticker, weight}) =>
+        `<div class="holding-row"><span>${escapeHTML(ticker)}</span><span>${(weight*100).toFixed(2)}%</span><span></span><span>${escapeHTML(run.amount.split(" ")[0])} ${(weight*run.amountValue).toLocaleString(undefined,{maximumFractionDigits:2})}</span></div>`).join("");
+      return `<div class="result-top"><div class="result-kicker"><span class="run-label">Walk-forward backtest</span><span class="sample-badge">${data.preview ? "Short data preview" : "Historical data"}</span></div>
+        <h2>${escapeHTML(runName(run))}</h2><p>${escapeHTML(run.pair)} · ${escapeHTML(run.market)} · ${escapeHTML(run.amount)}</p>
+        <p>${data.dates[1]} to ${data.historyEnd} · ${data.evaluationSessions} evaluation sessions · ${data.trainingSessions} training sessions</p>
+        <div class="report-actions"><button class="secondary-action" data-rerun="${escapeHTML(run.runId)}">↻ Re-run</button></div></div>
+        <div class="metric-grid">${display("Correlation", metrics.correlation)}${display("Annualized tracking error (RMSE)", metrics.trackingError,"%")}${display("Cumulative return gap",metrics.cumulativeGap," pp")}${display("Max drawdown",metrics.maxDrawdown,"%")}</div>
+        <div class="chart-wrap"><div class="chart-title"><div><strong>Performance</strong><span style="display:block">Indexed to 100</span></div><div class="chart-controls"><button type="button" data-chart-mode="performance" aria-pressed="true">Performance</button><button type="button" data-chart-mode="gap" aria-pressed="false">Return gap</button></div></div>
+        ${renderChart(data.targetIndex,data.portfolioIndex,data.dates)}</div>
+        <div class="holdings"><div class="holdings-heading"><strong>Latest fitted allocation</strong><span>Long-only · fully invested</span></div>${holdings}</div>
+        <div class="result-caveat"><strong>Data</strong> ${escapeHTML(data.source)} · ${escapeHTML(data.fxSource)}. History begins ${data.historyStart}. ${data.missingHeldReturns} missing holding-day returns were scored as zero. Transaction costs are excluded.</div>`;
+    }
+    function renderReportMarkup(run) {
+      if (run.snapshot?.backtest) return renderHistoricalReport(run);
+      const { target, market, seed, equityCount, investmentAmount, pair, amountLabel, equityCountLabel, syntheticData, metrics } = resolveSavedRun(run);
+      const formatMoney = (amount) => `${market.currencyCode} ${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(amount)}`;
+      return `
+        <div class="result-top">
+          <div class="result-kicker"><span class="run-label">Illustrative demo run</span><span class="sample-badge">Synthetic data</span></div>
+          <h2>${escapeHTML(runName(run))}</h2><p>${escapeHTML(pair)} · ${escapeHTML(market.country)} equities</p>
+          <p>${escapeHTML(amountLabel)} total · ${escapeHTML(equityCountLabel)} · 36 synthetic month-end observations, Jan 2023–Dec 2025</p>${run.runId ? `<div class="report-actions"><button class="secondary-action" data-rerun="${escapeHTML(run.runId)}">↻ Re-run</button></div>` : ""}
+        </div>
+        <div class="metric-grid" aria-label="Illustrative sample run metrics">
+          <div class="metric"><span class="metric-label">${metricHelp("Correlation", "Shows how closely the two return paths moved together. Closer to 1 means stronger positive co-movement in this sample.")}</span><strong class="metric-value">${(metrics.correlation?.toFixed(2) ?? "—")}</strong><span class="metric-caption">Return co-movement</span></div>
+          <div class="metric"><span class="metric-label">${metricHelp("Tracking error", "The annualized variability in the portfolio’s monthly returns relative to the target. Lower values indicate a steadier return difference in this sample.")}</span><strong class="metric-value">${formatPercent(metrics.trackingError, 1)}</strong><span class="metric-caption">Return difference variability</span></div>
+          <div class="metric"><span class="metric-label">${metricHelp("Cumulative return gap", "Portfolio cumulative return minus target cumulative return at the end of the sample. Positive means the portfolio ended ahead.")}</span><strong class="metric-value">${`${metrics.cumulativeGap.toFixed(1)}%`}</strong><span class="metric-caption">Portfolio minus target</span></div>
+          <div class="metric"><span class="metric-label">${metricHelp("Max drawdown", "The largest peak-to-trough decline in the portfolio index during this sample. A larger decline means a deeper historical loss in the path.")}</span><strong class="metric-value">−${Math.abs(metrics.maxDrawdown).toFixed(1)}%</strong><span class="metric-caption">Largest peak-to-trough decline</span></div>
+        </div>
+        <details class="advanced-results"><summary>Return statistics and additional analysis</summary><div class="return-stats">
+          <h3>Monthly return statistics · invented sample</h3>
+          <table class="return-table">
+            <thead><tr><th scope="col">Metric</th><th scope="col">${escapeHTML(target.name)}</th><th scope="col">Sample portfolio</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Average return</th><td>${formatPercent(metrics.targetAverageReturn, 2)}</td><td>${formatPercent(metrics.portfolioAverageReturn, 2)}</td></tr>
+              <tr><th scope="row">Return variance</th><td>${metrics.targetVariance.toFixed(3)} %²</td><td>${metrics.portfolioVariance.toFixed(3)} %²</td></tr>
+              <tr><th scope="row">${metricHelp("Annualized volatility", "The annualized standard deviation of monthly returns. Higher values mean a wider range of return changes in this sample.")}</th><td>${formatPercent(metrics.targetAnnualizedVolatility, 1)}</td><td>${formatPercent(metrics.portfolioAnnualizedVolatility, 1)}</td></tr>
+            </tbody>
+          </table>
+          <p class="field-help">35 monthly returns from 36 month-end index observations. These invented values are for display testing only.</p>
+        </div></details>
+        <div class="chart-wrap">
+          <div class="chart-title"><div><strong>Performance</strong><span style="display:block">Illustrative sample · indexed to 100</span></div><div class="chart-controls" aria-label="Chart view"><button type="button" data-chart-mode="performance" aria-pressed="true">Performance</button><button type="button" data-chart-mode="gap" aria-pressed="false">Return gap</button></div></div>
+          ${renderChart(syntheticData.targetIndex, syntheticData.portfolioIndex)}
+
+        </div>
+        <div class="holdings">
+          <div class="holdings-heading"><strong>Sample portfolio allocation</strong><span>Invented equities · long-only</span></div>
+          <div class="allocation-total"><span>Total allocation</span><strong>${formatMoney(investmentAmount)} · 100.0%</strong></div>
+          ${renderAllocation(seed, equityCount, investmentAmount, market.currencyCode)}
+        </div>
+        <div class="details">
+          <section class="detail-card">
+            <h3>Portfolio construction</h3>
+            <p>This prototype does not expose portfolio construction details. The displayed target and portfolio series are synthetic and are not calculated from the placeholder holdings.</p>
+          </section>
+          <section class="detail-card">
+            <h3>Run details</h3>
+            <p>Target: ${escapeHTML(target.group)} · ${escapeHTML(target.symbol)}${target.exchange ? ` · ${escapeHTML(target.exchange)}` : ""}. Market currency: ${escapeHTML(market.currencyName)} (${escapeHTML(market.currencyCode)}); no currency conversion is performed.</p>
+          </section>
+        </div>
+        <div class="result-caveat"><strong>Synthetic demonstration only.</strong> No live market data is connected.</div>
+        <details class="assumptions-panel">
+          <summary>Model Assumptions</summary>
+          <ul class="assumption-list">${MODEL_ASSUMPTIONS.map(({ label, detail }) => `<li><strong>${escapeHTML(label)}:</strong> ${escapeHTML(detail)}</li>`).join("")}</ul>
+        </details>`;
+    }
+    function attachReportInteractions(root) {
+      connectChartInspector(root);
+      connectAllocation(root);
+      root.querySelectorAll('.metric-help').forEach(button=>{
+        button.addEventListener('mouseenter',()=>showHelp(button,false));
+        button.addEventListener('mouseleave',()=>{if(!helpPinned)closeHelp()});
+        button.addEventListener('focus',()=>showHelp(button,false));
+        button.addEventListener('blur',()=>{if(!helpPinned)closeHelp()});
+        button.addEventListener('click',e=>{e.stopPropagation();if(helpPinned&&helpOwner===button)closeHelp();else showHelp(button,true)});
+      });
+    }
+    let helpOwner=null,helpPinned=false;
+    function closeHelp(){document.querySelector('.floating-help')?.remove();if(helpOwner)helpOwner.setAttribute('aria-expanded','false');helpOwner=null;helpPinned=false;}
+    function showHelp(button,pinned){if(helpPinned&&!pinned)return;closeHelp();helpOwner=button;helpPinned=pinned;button.setAttribute('aria-expanded','true');const el=document.createElement('div');el.className='floating-help';el.setAttribute('role','tooltip');el.textContent=button.dataset.tip;document.body.append(el);const r=button.getBoundingClientRect();el.style.left=Math.max(12,Math.min(r.left,innerWidth-el.offsetWidth-12))+'px';el.style.top=(r.bottom+8+el.offsetHeight>innerHeight?r.top-el.offsetHeight-8:r.bottom+8)+'px';}
+    // Bring a newly generated report into view, with breathing room above it.
+    function scrollToReport(result) {
+      requestAnimationFrame(() => {
+        const top = result.getBoundingClientRect().top + window.scrollY;
+        const buffer = 32;
+        window.scrollTo({ top: Math.max(0, top - buffer),
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      });
+    }
+    async function renderRunNow({ saveHistory = true } = {}) {
+      if (!targetSearch.reportValidity() || !marketSearch.reportValidity()) return;
+      const customAmount = !document.getElementById("custom-amount").hidden;
+      const investmentAmount = customAmount ? Number(amountInput.value) : 100000;
+      if (customAmount && !amountInput.reportValidity()) return;
+      const equityCountInput = document.getElementById("equity-count");
+      if (equityMode === "manual" && !equityCountInput.reportValidity()) return;
+      const { seed } = seedForTargetMarket(selectedTarget, selectedMarket);
+      const equityCount = equityMode === "auto" ? 2 + seed % 3 : Number(equityCountInput.value);
+      const amountLabel = formatAmount(investmentAmount);
+      const pair = `${selectedTarget.symbol}/${selectedMarket.currencyCode}`;
+      const result = document.getElementById("result-content");
+      if (saveHistory) {
+        const run = { name:document.getElementById("run-name").value.trim(), runId: `run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, target: selectedTarget.symbol, market: selectedMarket.country, pair, amount: amountLabel, amountValue: investmentAmount, customAmount, equityMode, equityCount, date: new Date().toLocaleString() };
+        run.snapshot={backtest:await fetchBacktest(run)};
+        run.equityCount=run.snapshot.backtest.holdings.length;
+        const history = readRunHistory();
+        activeDashboardRun=run;
+        history.unshift(run);
+        historySelectedIds = [run.runId, ...historySelectedIds.filter((id) => history.some((saved) => saved.runId === id))].slice(0, MAX_HISTORY_TILES);
+        try { localStorage.setItem(HISTORY_SELECTION_KEY, JSON.stringify(historySelectedIds)); } catch {}
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch { /* Storage may be unavailable in private contexts. */ }
+        renderRunHistory();
+      }
+      const currentRun = activeDashboardRun || { target: selectedTarget.symbol, market: selectedMarket.country, pair, amount: amountLabel, amountValue: investmentAmount, equityMode, equityCount };
+      result.innerHTML = renderReportMarkup(currentRun);
+      document.getElementById("empty-state").hidden = true;
+      result.classList.add("visible");
+      document.getElementById("recalc-notice").hidden = true;
+      attachReportInteractions(result);
+      scrollToReport(result);
+    }
+
+    async function fetchBacktest(run) {
+      const query = new URLSearchParams({market:run.market,target:run.target});
+      const response = await fetch(`/api/run?${query}`);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Backtest unavailable.");
+      return payload;
+    }
+    const processingStages = ["Calculating the walk-forward backtest"];
+    let processingBusy = false;
+    function updateProcessingStage(index) {
+      const rows = document.querySelectorAll('#processing-steps li');
+      rows.forEach((row,i)=>{row.classList.toggle('done',i<index);row.classList.toggle('active',i===index);row.querySelector('.processing-dot').textContent=i<index?'✓':i===index?'':String(i+1);if(i===index)row.setAttribute('aria-current','step');else row.removeAttribute('aria-current');});
+      document.getElementById('processing-status').textContent=index===processingStages.length?'Report ready':processingStages[index]+'…';
+    }
+    async function withProcessing(context, work) {
+      if(processingBusy)return;
+      processingBusy=true;
+      const dialog=document.getElementById('processing-dialog'), bar=document.getElementById('processing-bar'), generate=document.getElementById('generate');
+      const started=performance.now();
+      let timer;
+      try {
+        document.getElementById('processing-context').textContent=context;
+        document.getElementById('processing-steps').innerHTML=processingStages.map((stage,i)=>`<li><span class="processing-dot" aria-hidden="true">${i+1}</span><span>${stage}</span></li>`).join('');
+        document.getElementById('processing-elapsed').textContent='0s elapsed';
+        bar.classList.remove('complete');generate.disabled=true;closeHelp();closeMenu();
+        dialog.showModal();
+        timer=setInterval(()=>document.getElementById('processing-elapsed').textContent=Math.floor((performance.now()-started)/1000)+'s elapsed',250);
+        updateProcessingStage(0);
+        await work();
+        updateProcessingStage(processingStages.length);bar.classList.add('complete');
+        // Close immediately so the existing report scroll runs unobstructed.
+      } catch(error){console.error(error);notice(error.message || "Unable to generate this run.");}
+      finally{clearInterval(timer);if(dialog.open)dialog.close();generate.disabled=false;processingBusy=false;}
+    }
+    document.getElementById('processing-dialog').addEventListener('cancel',event=>event.preventDefault());
+    function renderRun() {
+      if(processingBusy)return;
+      if(!targetSearch.reportValidity()||!marketSearch.reportValidity()||!selectedTarget||!selectedMarket)return;
+      if(!document.getElementById('custom-amount').hidden&&!amountInput.reportValidity())return;
+      if(equityMode==='manual'&&!document.getElementById('equity-count').reportValidity())return;
+      return withProcessing(`${selectedTarget.symbol}/${selectedMarket.currencyCode} · ${selectedMarket.country} equities`,()=>renderRunNow());
+    }
+
+    document.getElementById("generate").addEventListener("click", renderRun);
+    document.getElementById("recalculate").addEventListener("click", renderRun);
+    document.getElementById("try-example").addEventListener("click", () => {
+      selectedMarket = marketOptions.find((market) => market.country === "Brazil");
+      selectedTarget = targetOptions.find((target) => target.symbol === "USD");
+      selectedCurrency = selectedMarket.currencyCode;
+      marketSearch.value = selectedMarket.country;
+      targetSearch.value = selectedTarget.name;
+      marketSearch.setCustomValidity("");
+      targetSearch.setCustomValidity("");
+      document.getElementById("currency-value").textContent = `${selectedCurrency} · ${selectedMarket.currencyName}`;
+      document.getElementById("universe-value").textContent = `· ${selectedMarket.country} equities`;
+      document.getElementById("amount-currency").textContent = selectedCurrency;
+      document.getElementById("default-amount").textContent = formatAmount(100000);
+      updatePairPreview();
+      renderRun();
+    });
+    document.getElementById("history-list").addEventListener("click", (event) => {
+      const item = event.target.closest("[data-run-index]");
+      if (!item) return;
+      const run = readRunHistory()[Number(item.dataset.runIndex)];
+      if (run) openHistoryReport(run.runId);
+    });
+    function setAllHistoryRuns(select) {
+      historySelectedIds = select ? readRunHistory().slice(0, MAX_HISTORY_TILES).map(run => run.runId) : [];
+      try { localStorage.setItem(HISTORY_SELECTION_KEY, JSON.stringify(historySelectedIds)); } catch {}
+      renderRunHistory();
+      document.getElementById(select ? "clear-all-runs" : "toggle-all-runs").focus();
+    }
+    document.getElementById("toggle-all-runs").addEventListener("click", () => setAllHistoryRuns(true));
+    document.getElementById("clear-all-runs").addEventListener("click", () => setAllHistoryRuns(false));
+    document.getElementById("full-history-list").addEventListener("change", (event) => {
+      const input = event.target.closest("[data-history-select]");
+      if (!input) return;
+      const id = input.dataset.historySelect;
+      if (input.checked && !historySelectedIds.includes(id) && historySelectedIds.length >= MAX_HISTORY_TILES) {
+        input.checked = false;
+        notice("Quick Display is full. Unselect a run before adding another (maximum 4).");
+        return;
+      }
+      historySelectedIds = input.checked ? [...new Set([...historySelectedIds, id])] : historySelectedIds.filter((selected) => selected !== id);
+      try { localStorage.setItem(HISTORY_SELECTION_KEY, JSON.stringify(historySelectedIds)); } catch {}
+      renderRunHistory();
+    });
+    document.getElementById("history-view").addEventListener("click", (event) => {
+      const open = event.target.closest("[data-history-open]");
+      const remove = event.target.closest("[data-remove-run]");
+      const nav = event.target.closest("[data-history-detail]");
+      if (remove) {
+        historySelectedIds = historySelectedIds.filter((id) => id !== remove.dataset.removeRun);
+        try { localStorage.setItem(HISTORY_SELECTION_KEY, JSON.stringify(historySelectedIds)); } catch {}
+        renderRunHistory();
+      } else if (open) {
+        activeHistoryRunId = open.dataset.historyOpen;
+        document.getElementById("history-overview").hidden = true;
+        document.getElementById("history-detail").hidden = false;
+        renderHistoryDetail();
+      } else if (nav) {
+        activeHistoryRunId = nav.dataset.historyDetail;
+        renderHistoryDetail();
+      }
+    });
+    document.getElementById("history-back").addEventListener("click", () => {
+      document.getElementById("history-detail").hidden = true;
+      document.getElementById("history-overview").hidden = false;
+      renderRunHistory();
+    });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".metric-term")) document.querySelectorAll(".metric-help[data-open]").forEach((button) => { button.removeAttribute("data-open"); button.setAttribute("aria-expanded", "false"); });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") document.querySelectorAll(".metric-help[data-open]").forEach((button) => { button.removeAttribute("data-open"); button.setAttribute("aria-expanded", "false"); });
+    });
+    document.querySelector("[data-home]").addEventListener("click", (event) => { event.preventDefault(); showPage("dashboard"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    document.querySelectorAll("[data-page]").forEach((button) => button.addEventListener("click", () => {
+      if (button.dataset.page === "history") { document.getElementById("history-overview").hidden = false; document.getElementById("history-detail").hidden = true; }
+      showPage(button.dataset.page);
+    }));
+    function storeRuns(runs){localStorage.setItem(HISTORY_KEY,JSON.stringify(runs));}
+    function readTrash(){let list=[];try{list=JSON.parse(localStorage.getItem(TRASH_KEY)||'[]');}catch{} const fresh=list.filter(r=>Date.now()-r.deletedAt<30*86400000);try{localStorage.setItem(TRASH_KEY,JSON.stringify(fresh))}catch{}return fresh;}
+    function notice(message){document.querySelector('.toast')?.remove();const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=message;document.body.append(el);setTimeout(()=>el.remove(),3000);}
+    function renderTrash(){const list=readTrash();document.getElementById('trash-list').innerHTML=list.length?list.map(r=>`<div class="trash-row"><div><strong>${escapeHTML(runName(r))}</strong><small>${escapeHTML(r.pair)} · Deleted ${new Date(r.deletedAt).toLocaleDateString()} · ${Math.ceil((30*86400000-(Date.now()-r.deletedAt))/86400000)} days remaining</small></div><button class="secondary-action" data-restore="${escapeHTML(r.runId)}">Restore</button></div>`).join(''):'<div class="trash-row">Trash is empty.</div>';}
+    function openHistoryReport(id){activeHistoryRunId=id;document.getElementById('trash-view').hidden=true;document.getElementById('history-overview').hidden=true;document.getElementById('history-detail').hidden=false;showPage('history');renderHistoryDetail();}
+    async function rerunNow(id){const original=readRunHistory().find(r=>r.runId===id)||(activeDashboardRun?.runId===id?activeDashboardRun:null);if(!original)return;const run={...original,runId:`run-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,parentRunId:original.runId,date:new Date().toLocaleString()};run.snapshot={backtest:await fetchBacktest(run)};run.equityCount=run.snapshot.backtest.holdings.length;storeRuns([run,...readRunHistory()]);historySelectedIds=[run.runId,...historySelectedIds].slice(0,MAX_HISTORY_TILES);localStorage.setItem(HISTORY_SELECTION_KEY,JSON.stringify(historySelectedIds));if(!document.getElementById('dashboard-view').hidden){activeDashboardRun=run;const result=document.getElementById('result-content');result.innerHTML=renderReportMarkup(run);attachReportInteractions(result);renderRunHistory();scrollToReport(result);}else openHistoryReport(run.runId);notice('New historical run saved.');}
+    function rerun(id){const original=readRunHistory().find(r=>r.runId===id)||(activeDashboardRun?.runId===id?activeDashboardRun:null);if(!original||processingBusy)return;return withProcessing(`${original.pair} · ${original.market} equities`,()=>rerunNow(id));}
+    function closeMenu(){document.querySelector('.run-menu')?.remove();}
+    function openMenu(button){closeMenu();const id=button.dataset.runMenu;const menu=document.createElement('div');menu.className='run-menu';menu.innerHTML=`<button data-menu-action="view">View full report</button><button data-menu-action="rename">Rename</button><button data-menu-action="rerun">Re-run</button><button class="danger" data-menu-action="trash">Move to trash</button>`;document.body.append(menu);const rect=button.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(rect.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=(rect.bottom+menu.offsetHeight+8>innerHeight?rect.top-menu.offsetHeight-6:rect.bottom+6)+'px';menu.addEventListener('click',e=>{const action=e.target.dataset.menuAction;if(!action)return;closeMenu();const runs=readRunHistory(),run=runs.find(r=>r.runId===id);if(!run)return;if(action==='view')openHistoryReport(id);if(action==='rerun')rerun(id);if(action==='rename'){const name=prompt('Rename run',runName(run));if(name!==null){run.name=name.trim().slice(0,100);storeRuns(runs);if(activeDashboardRun?.runId===id){activeDashboardRun=run;const result=document.getElementById('result-content');result.innerHTML=renderReportMarkup(run);attachReportInteractions(result)}renderRunHistory();notice('Run renamed.');}}if(action==='trash'){localStorage.setItem(TRASH_KEY,JSON.stringify([{...run,deletedAt:Date.now()},...readTrash()]));storeRuns(runs.filter(r=>r.runId!==id));historySelectedIds=historySelectedIds.filter(x=>x!==id);localStorage.setItem(HISTORY_SELECTION_KEY,JSON.stringify(historySelectedIds));if(!runs.filter(r=>r.runId!==id).length){document.getElementById('history-detail').hidden=true;document.getElementById('history-overview').hidden=false;}renderRunHistory();notice('Run moved to Trash.');}});}
+    document.addEventListener('click',e=>{const menu=e.target.closest('[data-run-menu]');if(menu){e.stopPropagation();openMenu(menu);return;}if(!e.target.closest('.run-menu'))closeMenu();if(!e.target.closest('.metric-help'))closeHelp();const re=e.target.closest('[data-rerun]');if(re)rerun(re.dataset.rerun);const restore=e.target.closest('[data-restore]');if(restore){const list=readTrash(),r=list.find(x=>x.runId===restore.dataset.restore);if(r){delete r.deletedAt;storeRuns([r,...readRunHistory()]);localStorage.setItem(TRASH_KEY,JSON.stringify(list.filter(x=>x.runId!==r.runId)));renderTrash();renderRunHistory();notice('Run restored.');}}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeHelp();closeMenu();}});window.addEventListener('scroll',()=>{closeHelp();closeMenu()},{passive:true});window.addEventListener('resize',()=>{closeHelp();closeMenu()});
+    document.getElementById('open-trash').onclick=()=>{document.getElementById('history-overview').hidden=true;document.getElementById('history-detail').hidden=true;document.getElementById('trash-view').hidden=false;renderTrash();};
+    document.getElementById('trash-back').onclick=()=>{document.getElementById('trash-view').hidden=true;document.getElementById('history-overview').hidden=false;renderRunHistory();};
+    document.querySelectorAll('[data-page="history"]').forEach(b=>b.addEventListener('click',()=>document.getElementById('trash-view').hidden=true));
+    readTrash();
+    const preferences = readPreferences();
+    const defaultMarket = document.getElementById("default-market");
+    MARKET_CATALOG.forEach((market) => {
+      const option = document.createElement("option");
+      option.value = market.id;
+      option.textContent = `${market.country} · ${market.currencyCode}`;
+      defaultMarket.append(option);
+    });
+    defaultMarket.value = preferences.defaultMarket || "";
+    defaultMarket.addEventListener("change", () => {
+      savePreferences({ defaultMarket: defaultMarket.value });
+      const market = MARKET_CATALOG.find((item) => item.id === defaultMarket.value);
+      selectedMarket = market || null;
+      selectedCurrency = market?.currencyCode || null;
+      marketSearch.value = market?.country || "";
+      marketSearch.setCustomValidity("");
+      document.getElementById("currency-value").textContent = market ? `${market.currencyCode} · ${market.currencyName}` : "";
+      document.getElementById("universe-value").textContent = market ? `· ${market.country} equities` : "";
+      document.getElementById("amount-currency").textContent = market?.currencyCode || "—";
+      document.getElementById("default-amount").textContent = market ? formatAmount(100000) : "100,000";
+      updatePairPreview();
+      resetResults();
+    });
+    const themeSetting = document.getElementById("theme-setting");
+    themeSetting.value = preferences.theme || "light";
+    document.body.dataset.theme = themeSetting.value;
+    themeSetting.addEventListener("change", () => {
+      document.body.dataset.theme = themeSetting.value;
+      savePreferences({ theme: themeSetting.value });
+    });
+    if (preferences.defaultMarket) {
+      const market = MARKET_CATALOG.find((item) => item.id === preferences.defaultMarket);
+      if (market) {
+        selectedMarket = market;
+        selectedCurrency = market.currencyCode;
+        marketSearch.value = market.country;
+        marketSearch.setCustomValidity("");
+        document.getElementById("currency-value").textContent = `${selectedCurrency} · ${market.currencyName}`;
+        document.getElementById("universe-value").textContent = `· ${market.country} equities`;
+        document.getElementById("amount-currency").textContent = selectedCurrency;
+        document.getElementById("default-amount").textContent = formatAmount(100000);
+        updatePairPreview();
+      }
+    }
+    const savedHistory = readRunHistory();
+    try {
+      const storedSelection = JSON.parse(localStorage.getItem(HISTORY_SELECTION_KEY) || "null");
+      historySelectedIds = Array.isArray(storedSelection)
+        ? storedSelection.filter((id) => savedHistory.some((run) => run.runId === id)).slice(0, MAX_HISTORY_TILES)
+        : savedHistory.slice(0, 4).map((run) => run.runId);
+    } catch { historySelectedIds = savedHistory.slice(0, 4).map((run) => run.runId); }
+    renderRunHistory();
+    updatePairPreview();
+  </script>
+</body>
+</html>
