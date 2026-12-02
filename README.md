@@ -6,7 +6,21 @@ The local server serves the adapted ProxyInvest V2.6 frontend and calculates ful
 
 With Python 3.11 or later installed, extract the GitHub ZIP and double-click `preview-windows.cmd`. Choose China for the five-year research archive or Brazil for the smaller preview. China downloads about 1 GB on the first run and needs about 2 GB of free disk space during preparation. The launcher verifies the archive checksum, builds the local cache, then opens the site in your browser. Subsequent launches reuse the cache.
 
-In ProxyInvest, choose **China**, **US Dollar**, and **Generate replication portfolio**. Keep the launcher window open. The free archive is dated September 24, 2026 and designated for learning and research. Use a licensed source before sharing a broader deployment.
+In ProxyInvest, choose **China**, select a currency or equity with a prepared history, and choose **Generate replication portfolio**. Keep the launcher window open. The free archive is dated September 24, 2026 and designated for learning and research. Use a licensed source before sharing a broader deployment.
+
+## China weekly research targets
+
+The Windows launcher prepares the supplementary cache automatically after the China archive is ready. To prepare or refresh it manually after importing China data, run:
+
+```sh
+python -m pip install -r requirements.txt
+python prepare_weekly.py
+python server.py
+```
+
+Set the same `PROXYINVEST_DATA` for both commands when using a custom cache location. The target picker loads the available weekly targets after you select China. The current research targets are USD, AUD, CAD, CHF, EUR, GBP, JPY, Apple and Microsoft. The weekly reports include the fitted portfolio, a standalone comparator, a simpler fitted portfolio and target beta. The original USD and Apple API calls default to daily. Pass `frequency=weekly` to request the new model for China.
+
+The preparation step fetches supplemental FX quotes, local ETF and fund histories, and adjusted USD equity history from free endpoints. If an equity feed is unavailable, currency preparation still completes. Runs use cached data. Rebuild the weekly cache if you change the underlying China archive. Results are in-sample over five years. See the [weekly release audit](research/2026-12-02-weekly-release-audit.md) for the changes relative to the original methodology.
 
 ## Run the Brazil USD preview
 

@@ -13,16 +13,42 @@ import webbrowser
 
 from feeds import DATA, MARKETS
 from model import historical_fit
+from weekly import CACHE_NAME, TARGETS, cached_targets, weekly_fit
 
 
-def run(market, target):
+def snapshot_version(path):
+    metadata = path.stat()
+    return (metadata.st_ino, metadata.st_size, metadata.st_mtime_ns)
+
+
+def run(market, target, frequency=""):
+    if frequency == "weekly" or (not frequency and target not in {"USD", "AAPL"}):
+        if market != "China" or target not in TARGETS:
+            raise ValueError("Choose an available weekly target for China.")
+        stock_path, cache_path = DATA / "China.json", DATA / CACHE_NAME
+        if not stock_path.exists() or not cache_path.exists():
+            raise ValueError("Prepare the China research archive and weekly data cache first.")
+        return read_weekly(stock_path, cache_path, target, snapshot_version(stock_path), snapshot_version(cache_path))
+    if frequency not in ("", "daily"):
+        raise ValueError("Choose daily or weekly returns.")
     if market not in MARKETS or target not in {"USD", "AAPL"}:
         raise ValueError("Choose a supported local market and a USD or Apple target.")
     path = DATA / f"{market}.json"
     if not path.exists():
         raise ValueError(f"{market} has no validated market data snapshot yet.")
-    state = path.stat()
-    return read_fit(path, target, (state.st_ino, state.st_size, state.st_mtime_ns))
+    return read_fit(path, target, snapshot_version(path))
+
+
+@lru_cache(maxsize=12)
+def read_weekly(stock_path, cache_path, target, stock_version, cache_version):
+    stock_data = stock_path.read_bytes()
+    supplementary_data = cache_path.read_bytes()
+    cache = json.loads(supplementary_data)
+    if cache.get("version") != 1:
+        raise ValueError("The weekly cache format has changed. Run prepare_weekly.py again.")
+    digest = sha256(stock_data)
+    digest.update(supplementary_data)
+    return {**weekly_fit(json.loads(stock_data), cache, target), "snapshotId": digest.hexdigest()}
 
 
 @lru_cache(maxsize=8)
@@ -94,11 +120,19 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             page = Path(__file__).with_name("index.html").read_bytes()
             return self.send_body(200, "text/html; charset=utf-8", page)
+        if url.path == "/api/targets":
+            targets = ()
+            if (DATA / "China.json").is_file():
+                try:
+                    targets = cached_targets(json.loads((DATA / CACHE_NAME).read_bytes()))
+                except (OSError, ValueError):
+                    pass
+            return self.send_body(200, "application/json", json.dumps({"chinaWeekly": targets}).encode())
         if url.path != "/api/run":
             return self.send_body(404, "text/plain", b"Not found")
         query = parse_qs(url.query)
         try:
-            result = run(query.get("market", [""])[0], query.get("target", [""])[0])
+            result = run(query.get("market", [""])[0], query.get("target", [""])[0], query.get("frequency", [""])[0])
             status = 200
         except ValueError as error:
             result, status = {"error": str(error)}, 422

@@ -613,14 +613,14 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
           <div class="divider"></div>
           <div class="section-heading"><span class="step" aria-hidden="true">02</span><div><h2>Exposure type</h2><p>Start with the exposure you want to replicate.</p></div></div>
           <div class="asset-types" aria-label="Exposure types">
-            <button type="button" class="asset-type active" id="currency-target" aria-pressed="true"><span class="asset-icon" aria-hidden="true">↗</span><span class="asset-type-copy"><strong>Currency</strong><span>Replicate a foreign currency with local equities</span></span><small>Available</small></button>
+            <button type="button" class="asset-type active" id="currency-target" aria-pressed="true"><span class="asset-icon" aria-hidden="true">↗</span><span class="asset-type-copy"><strong>Currency</strong><span>Replicate a foreign currency with local investments</span></span><small>Available</small></button>
             <button type="button" class="asset-type" id="equity-target"><span class="asset-icon" aria-hidden="true">▥</span><span class="asset-type-copy"><strong>Equities</strong><span>Replicate a company’s returns in your market</span></span></button>
             <button type="button" class="asset-type" disabled><span class="asset-icon" aria-hidden="true">▤</span><span class="asset-type-copy"><strong>Indices &amp; ETFs</strong><span>Local exposure to global benchmarks</span></span><small>Coming soon</small></button>
             <button type="button" class="asset-type" disabled><span class="asset-icon" aria-hidden="true">◇</span><span class="asset-type-copy"><strong>Commodities</strong><span>Explore exposures such as metals and energy</span></span><small>Coming soon</small></button>
           </div>
           <div class="divider"></div>
           <div class="section-heading"><span class="step" aria-hidden="true">03</span><div><h2>Target exposure</h2><p>Choose the foreign currency or equity to replicate.</p></div></div>
-          <div class="search-field"><div class="search-input-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search-input" id="target-search" type="text" role="combobox" aria-label="Search target exposure" aria-autocomplete="list" aria-expanded="false" aria-controls="target-suggestions" autocomplete="off" placeholder="Search USD or Apple" required></div><div class="suggestions" id="target-suggestions" role="listbox" aria-label="Supported target currencies"></div></div>
+          <div class="search-field"><div class="search-input-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search-input" id="target-search" type="text" role="combobox" aria-label="Search target exposure" aria-autocomplete="list" aria-expanded="false" aria-controls="target-suggestions" autocomplete="off" placeholder="Search currencies or equities" required></div><div class="suggestions" id="target-suggestions" role="listbox" aria-label="Supported target exposures"></div></div>
           <p class="selection-note" id="pair-preview">Select a market and target to see the exposure in local currency.</p>
           <p class="exposure-summary" id="exposure-summary">Choose a market and target to preview your replication.</p>
           <div class="settings-block">
@@ -837,11 +837,24 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       { id: "currency-eur", name: "Euro", symbol: "EUR" },
       { id: "currency-gbp", name: "British Pound", symbol: "GBP" },
       { id: "currency-cad", name: "Canadian Dollar", symbol: "CAD" },
-      { id: "currency-aud", name: "Australian Dollar", symbol: "AUD" }
+      { id: "currency-aud", name: "Australian Dollar", symbol: "AUD" },
+      { id: "currency-chf", name: "Swiss Franc", symbol: "CHF" },
+      { id: "currency-jpy", name: "Japanese Yen", symbol: "JPY" }
     ];
-    const targetOptions = TARGET_CURRENCIES.slice(0, 1).concat([{id:"equity-apple",name:"Apple",symbol:"AAPL"}]).map((asset) => ({
-      ...asset, group: asset.symbol === "AAPL" ? "Equity" : "Currency", detail: asset.symbol
-    }));
+    const targetOptions = [
+      ...TARGET_CURRENCIES.map(asset => ({ ...asset, group: "Currency", detail: asset.symbol })),
+      { id: "equity-apple", name: "Apple", symbol: "AAPL", group: "Equity", detail: "AAPL" },
+      { id: "equity-microsoft", name: "Microsoft", symbol: "MSFT", group: "Equity", detail: "MSFT" }
+    ];
+    let chinaWeeklyTargets = new Set();
+    const isWeeklyTarget = (market, target) => market === "China" && chinaWeeklyTargets.has(target);
+    const availableTarget = (target, market) => ["USD", "AAPL"].includes(target.symbol)
+      || isWeeklyTarget(market?.country, target.symbol);
+    fetch("/api/targets").then(response => response.ok ? response.json() : {})
+      .then(config => {
+        chinaWeeklyTargets = new Set(config.chinaWeekly || []);
+        updatePairPreview();
+      }).catch(() => {});
     for (const [buttonId, symbol] of [["currency-target", "USD"], ["equity-target", "AAPL"]]) {
       document.getElementById(buttonId).addEventListener("click", () => {
         selectedTarget = targetOptions.find(target => target.symbol === symbol);
@@ -958,25 +971,27 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
     function updatePairPreview() {
       for (const [buttonId, symbol] of [["currency-target", "USD"], ["equity-target", "AAPL"]]) {
         const button = document.getElementById(buttonId);
-        const active = selectedTarget?.symbol === symbol || (!selectedTarget && symbol === "USD");
+        const active = selectedTarget ? selectedTarget.group === (symbol === "USD" ? "Currency" : "Equity") : symbol === "USD";
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
       }
       const preview = document.getElementById("pair-preview");
+      const weekly = isWeeklyTarget(selectedMarket?.country, selectedTarget?.symbol);
+      const investments = weekly ? "stocks and funds" : "equities";
       const steps = [["flow-market",selectedMarket,selectedMarket ? `${selectedMarket.country} · ${selectedMarket.currencyCode}` : "Choose a market"],["flow-target",selectedTarget,selectedTarget ? `${selectedTarget.symbol} exposure` : "Choose a target"],["flow-pair",selectedMarket && selectedTarget,selectedMarket && selectedTarget ? `${selectedTarget.symbol}/${selectedMarket.currencyCode}` : "Awaiting inputs"]];
       steps.forEach(([id,ready,label])=>{const el=document.getElementById(id);el.classList.toggle('is-ready',!!ready);el.querySelector('strong').textContent=label;});
       document.getElementById('preview-status').textContent=selectedMarket&&selectedTarget?'Ready to generate your replication report.':selectedMarket?'Now choose your target.':selectedTarget?'Now choose your local market.':'Choose your market and target to get started.';
 
       const summary = document.getElementById("exposure-summary");
       summary.innerHTML = selectedMarket && selectedTarget
-        ? `You’re exploring <strong>${escapeHTML(selectedTarget.symbol)} exposure</strong> through equities available in <strong>${escapeHTML(selectedMarket.country)}</strong> (${escapeHTML(selectedMarket.currencyCode)}).`
+        ? `You’re exploring <strong>${escapeHTML(selectedTarget.symbol)} exposure</strong> through ${investments} in <strong>${escapeHTML(selectedMarket.country)}</strong> (${escapeHTML(selectedMarket.currencyCode)}).`
         : selectedMarket
-          ? `You’re exploring foreign currency exposure through equities available in <strong>${escapeHTML(selectedMarket.country)}</strong>. Choose a target to continue.`
+          ? `You’re exploring foreign currency exposure through ${investments} in <strong>${escapeHTML(selectedMarket.country)}</strong>. Choose a target to continue.`
           : "Choose a market and target to preview your replication.";
       summary.classList.remove('summary-pulse'); void summary.offsetWidth; summary.classList.add('summary-pulse');
       if (selectedMarket && selectedTarget) {
         const pair = `${selectedTarget.symbol}/${selectedMarket.currencyCode}`;
-        preview.innerHTML = `Derived exposure: <strong>${escapeHTML(pair)}</strong> · replicated with ${escapeHTML(selectedMarket.country)} equities.`;
+        preview.innerHTML = `Derived exposure: <strong>${escapeHTML(pair)}</strong> · ${escapeHTML(selectedMarket.country)} ${investments}${weekly ? " · weekly historical fit" : ""}.`;
       } else if (selectedMarket) {
         preview.textContent = `Choose a target. The pair will use ${selectedMarket.currencyCode} as the local currency.`;
       } else {
@@ -1032,7 +1047,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
     }
 
     function connectSearch(input, list, options, getSearchText, onSelect, onEdit) {
-      const show = () => renderSuggestions(input, list, options, getSearchText, onSelect);
+      const show = () => renderSuggestions(input, list, typeof options === "function" ? options() : options, getSearchText, onSelect);
       input.addEventListener("focus", show);
       input.addEventListener("input", () => {
         onEdit();
@@ -1068,7 +1083,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
     connectSearch(
       targetSearch,
       document.getElementById("target-suggestions"),
-      targetOptions,
+      () => targetOptions.filter(option => availableTarget(option, selectedMarket)),
       (option) => `${option.id} ${option.name} ${option.symbol} ${option.exchange} ${option.group}`,
       (option) => {
         selectedTarget = option;
@@ -1093,6 +1108,11 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       (option) => `${option.id} ${option.country} ${option.currencyName} ${option.currencyCode}`,
       (option) => {
         selectedMarket = option;
+        if (selectedTarget && !availableTarget(selectedTarget, selectedMarket)) {
+          selectedTarget = null;
+          targetSearch.value = "";
+          targetSearch.setCustomValidity("");
+        }
         selectedCurrency = option.currencyCode;
         marketSearch.value = option.name;
         marketSearch.setCustomValidity("");
@@ -1356,12 +1376,13 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       const fitted = data.method === "historical-fit";
       const start = escapeHTML(data.dates[0]);
       const end = escapeHTML(data.dates.at(-1));
-      const fits = fitted ? `${data.fitSessions} daily returns fitted` :
+      const frequency = data.frequency === "weekly" ? "weekly" : "daily";
+      const fits = fitted ? `${data.fitSessions} ${frequency} returns fitted` :
         `${data.evaluationSessions} evaluation sessions · ${data.trainingSessions} training sessions`;
       const relative = relativeValue(data.portfolioIndex.at(-1), data.targetIndex.at(-1));
       const badge = data.preview ? "Short historical preview" :
         data.research ? "Research universe" : "Historical data";
-      const format = value => value === null ? "—" : value.toFixed(2);
+      const format = value => Number.isFinite(value) ? value.toFixed(2) : "—";
       const display = (label, value, unit = "") =>
         `<div class="metric"><span class="metric-label">${label}</span><strong class="metric-value">${format(value)}${value === null ? "" : unit}</strong></div>`;
       const holdings = data.holdings.map(({ticker, weight}) =>
@@ -1369,6 +1390,9 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       return `<div class="result-top"><div class="result-kicker"><span class="run-label">${fitted ? "Historical fit" : "Walk-forward backtest"}</span><span class="sample-badge">${badge}</span></div>
         <h2>${escapeHTML(runName(run))}</h2><p>${escapeHTML(run.pair)} · ${escapeHTML(run.market)} · ${escapeHTML(run.amount)}</p>
         <p>${start} to ${end} · ${fits}</p>
+        ${data.standalone ? `<p>Standalone fund ${escapeHTML(data.standalone.ticker)} · correlation ${format(data.standalone.correlation)} · annualized tracking RMSE ${format(data.standalone.trackingError)}%.</p>
+          <p>Simple blend (${data.simpleBlend.tickers.map(escapeHTML).join(", ")}) · correlation ${format(data.simpleBlend.correlation)} · annualized tracking RMSE ${format(data.simpleBlend.trackingError)}%.</p>
+          <p>Target beta ${format(metrics.beta)} · zero-return cash RMSE ${format(data.cashMetrics.trackingError)}%.</p>` : ""}
           ${data.equalWeightMetrics ? `<p>Equal-weight baseline on the same dates · correlation ${format(data.equalWeightMetrics.correlation)} · annualized tracking RMSE ${format(data.equalWeightMetrics.trackingError)}%.</p>` : ""}
         <div class="report-actions"><button class="secondary-action" data-rerun="${escapeHTML(run.runId)}">↻ Re-run</button></div></div>
         <div class="metric-grid">${display("Correlation", metrics.correlation)}${display("Annualized tracking RMSE", metrics.trackingError,"%")}${display("Portfolio value vs. target",relative,"%")}${display("Max drawdown",metrics.maxDrawdown,"%")}</div>
@@ -1378,8 +1402,10 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
         <div class="result-caveat">
           <p><strong>Data</strong> ${escapeHTML(data.source)} · ${escapeHTML(data.fxSource)}.</p>
           ${data.universe ? `<p><strong>Universe</strong> ${escapeHTML(data.universe)}.</p>` : ""}
-          ${fitted ? `<p>Weights are fitted on the displayed period and applied to each day’s returns. Trading costs are excluded.</p>
-          <p>${data.candidateCount} candidates · ${data.eligibleCount} eligible · ${data.holdings.length} held. ${data.excludedSessions ? `${data.excludedSessions} incomplete return dates omitted from both series.` : ""}</p>
+          ${fitted ? `<p>Weights are fitted on the displayed period and reset ${frequency}. Trading costs are excluded.</p>
+          ${data.targetConvention ? `<p>${escapeHTML(data.targetConvention)}</p>` : ""}
+          ${frequency === "weekly" ? "<p>The optimizer preserves each holding’s estimated variance while shrinking cross-asset terms. Results describe the historical fit.</p>" : ""}
+          <p>${data.candidateCount} candidates · ${data.eligibleCount} eligible · ${data.holdings.length} held. ${data.excludedSessions ? `${data.excludedSessions} incomplete ${frequency === "weekly" ? "weeks" : "return dates"} omitted from both series.` : ""}</p>
           ${data.excludedHoldings.length ? `<details><summary>Excluded holdings</summary><ul>${data.excludedHoldings.map(item=>`<li>${escapeHTML(item.ticker)} · ${escapeHTML(item.reason)}</li>`).join("")}</ul></details>` : ""}` :
           `<p>${data.missingHeldReturns} missing holding-day returns were scored as zero. Transaction costs are excluded.</p>`}
         </div>`;
@@ -1474,7 +1500,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       const pair = `${selectedTarget.symbol}/${selectedMarket.currencyCode}`;
       const result = document.getElementById("result-content");
       if (saveHistory) {
-        const run = { name:document.getElementById("run-name").value.trim(), runId: `run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, target: selectedTarget.symbol, market: selectedMarket.country, pair, amount: amountLabel, amountValue: investmentAmount, customAmount, equityMode, equityCount, date: new Date().toLocaleString() };
+        const run = { name:document.getElementById("run-name").value.trim(), runId: `run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, target: selectedTarget.symbol, market: selectedMarket.country, frequency: isWeeklyTarget(selectedMarket.country, selectedTarget.symbol) ? "weekly" : "daily", pair, amount: amountLabel, amountValue: investmentAmount, customAmount, equityMode, equityCount, date: new Date().toLocaleString() };
         run.snapshot={backtest:await fetchBacktest(run)};
         run.equityCount=run.snapshot.backtest.holdings.length;
         const history = readRunHistory();
@@ -1495,7 +1521,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
     }
 
     async function fetchBacktest(run) {
-      const query = new URLSearchParams({market:run.market,target:run.target});
+      const query = new URLSearchParams({market:run.market,target:run.target,frequency:run.frequency || ""});
       const response = await fetch(`/api/run?${query}`);
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Backtest unavailable.");
@@ -1534,7 +1560,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       if(!targetSearch.reportValidity()||!marketSearch.reportValidity()||!selectedTarget||!selectedMarket)return;
       if(!document.getElementById('custom-amount').hidden&&!amountInput.reportValidity())return;
       if(equityMode==='manual'&&!document.getElementById('equity-count').reportValidity())return;
-      return withProcessing(`${selectedTarget.symbol}/${selectedMarket.currencyCode} · ${selectedMarket.country} equities`,()=>renderRunNow());
+      return withProcessing(`${selectedTarget.symbol}/${selectedMarket.currencyCode} · ${selectedMarket.country}`,()=>renderRunNow());
     }
 
     document.getElementById("generate").addEventListener("click", renderRun);
