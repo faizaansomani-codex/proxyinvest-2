@@ -1,0 +1,13 @@
+experiment,comparator,observations,correlation_change_p025,correlation_change_p975,relative_rmse_change_p025,relative_rmse_change_p975
+"Broad eligible stocks and funds, max 5 positions, 5% short cap",Current broad long-only,253,0.04933152879021216,0.19697792374195644,-14.219140647357362,-3.655365929175232
+"Broad eligible stocks and funds, max 5 positions, 10% short cap",Current broad long-only,253,0.05121269443441654,0.20798493414500263,-15.016047455417176,-3.0590132851225764
+"Broad eligible stocks and funds, max 5 positions, 20% short cap",Current broad long-only,253,0.06169852317895069,0.2219977159980206,-16.62586339211301,-4.922479061732612
+"Two domestic ETFs as the short candidates, max 5 positions, 5% short cap",Current broad long-only,253,0.012680924759751752,0.11138545701673287,-7.150950806412847,-0.7404164863990427
+"Two domestic ETFs as the short candidates, max 5 positions, 10% short cap",Current broad long-only,253,0.013323741838092505,0.12435591199980438,-7.981349049730506,-0.14118733199317393
+"Two domestic ETFs as the short candidates, max 5 positions, 20% short cap",Current broad long-only,253,0.013323723588458174,0.12435593763179488,-7.9813552559104215,-0.14118816226356776
+Current three-fund model,Current broad long-only,253,-0.08868253569839825,0.016499143648026498,-1.3629971692664655,5.8310523471732605
+Backward search max 3,Current broad long-only,253,-0.06399210476821797,0.017362866308574226,-1.3829911062327847,4.329964206112367
+Backward search max 5,Current broad long-only,253,-0.03370650403765766,0.010125388996252385,-0.8034827269472744,1.9328713631154055
+All assets shortable up to 10% short,Current broad long-only,253,0.27565630362743515,0.4822065580404737,-41.218733497234695,-33.40578860535374
+"3 long plus 2 short candidates, max 10% short",Current broad long-only,253,-0.009346182427037063,0.14409841195708128,-9.598441883814731,1.5194488040187553
+"Three fund longs plus two hedge ETFs, max 10%",Current broad long-only,253,-0.048370188823520316,0.07554760709243963,-4.689875120808322,4.1856393877854945

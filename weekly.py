@@ -5,7 +5,7 @@ from datetime import date
 
 import numpy as np
 
-from model import fit, screen_holdings, tracking_metrics
+from model import estimate_shrinkage, fit, screen_holdings, tracking_metrics
 
 CLOSE_CURRENCIES = ("USD", "EUR", "GBP", "JPY")
 NOON_CURRENCIES = ("AUD", "CAD", "CHF")
@@ -15,6 +15,9 @@ BOND_ETFS = ("511010", "511260")
 BOND_FUNDS = ("007360", "002426", "004419", "003385", "002400", "100050")
 EQUITY_ETFS = ("513100", "513500")
 CACHE_NAME = "China-weekly.json"
+COMPACT_SIZES = (3, 5, 8)
+COMPACT_CORRELATION_LOSS = .02
+COMPACT_RMSE_INCREASE = .02
 
 
 def cached_targets(cache):
@@ -57,6 +60,30 @@ def equity_in_cny(prices, fx, dates):
     return values
 
 
+def compact_alternative(returns, target, names, weights, full_metrics, shrinkage):
+    correlation = full_metrics["correlation"]
+    if correlation is None:
+        return None
+    active = np.argsort(-weights)
+    active = active[weights[active] > 1e-8]
+    for size in COMPACT_SIZES:
+        if size >= len(active):
+            break
+        ids = active[:size]
+        subset = returns[:, ids]
+        compact = fit(subset, target, preserve_variances=True, fixed_shrinkage=shrinkage)
+        metrics = tracking_metrics(target, subset @ compact, 52)
+        if (metrics["correlation"] is not None
+                and metrics["correlation"] >= correlation - COMPACT_CORRELATION_LOSS
+                and metrics["trackingError"] <= full_metrics["trackingError"] * (1 + COMPACT_RMSE_INCREASE)):
+            return {
+                "holdings": [{"ticker": names[ids[i]], "weight": float(compact[i])}
+                             for i in np.argsort(-compact) if compact[i] > 0],
+                "metrics": metrics,
+            }
+    return None
+
+
 def weekly_fit(snapshot, cache, target):
     if target not in cached_targets(cache):
         raise ValueError("The selected target has no validated weekly price history in the current cache.")
@@ -94,8 +121,12 @@ def weekly_fit(snapshot, cache, target):
         raise ValueError("The weekly inputs do not share sufficient complete weeks across the five-year window.")
     x, y = weekly_returns[matched], weekly_target[matched]
     names = [*map(str, stock_names), *fund_names]
-    w = fit(x, y, preserve_variances=True)
+    scaled = x / np.sqrt(len(y))
+    gram = scaled @ scaled.T if x.shape[1] > len(y) else scaled.T @ scaled
+    shrinkage = estimate_shrinkage(scaled, gram)
+    w = fit(x, y, preserve_variances=True, fixed_shrinkage=shrinkage)
     returns = x @ w
+    fit_metrics = tracking_metrics(y, returns, 52)
     index = 100 * np.r_[1, np.cumprod(1 + returns)]
     compare = x[:, -len(fund_names):]
     fund_metrics = [tracking_metrics(y, column, 52) for column in compare.T]
@@ -114,8 +145,9 @@ def weekly_fit(snapshot, cache, target):
         "portfolioIndex": index.tolist(),
         "holdings": [{"ticker": names[i], "weight": float(w[i])}
                      for i in np.argsort(-w) if w[i] > 0],
-        "metrics": {**tracking_metrics(y, returns, 52),
+        "metrics": {**fit_metrics,
                     "maxDrawdown": float(np.min(index / np.maximum.accumulate(index) - 1) * 100)},
+        "compact": compact_alternative(x, y, names, w, fit_metrics, shrinkage),
         "equalWeightMetrics": tracking_metrics(y, x.mean(1), 52),
         "standalone": {"ticker": fund_names[strongest], **fund_metrics[strongest]},
         "simpleBlend": {"tickers": list(simple_funds), **tracking_metrics(y, simple_returns, 52)},

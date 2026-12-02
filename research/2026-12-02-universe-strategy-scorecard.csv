@@ -1,0 +1,129 @@
+scope,protocol,strategy,cases_available,near_broad,beat_simple_both_metrics,beat_simple_and_single_both_metrics
+Combined,Full-history,All stocks + funds,14,14,11,11
+Combined,Full-history,All stocks only,14,0,0,0
+Combined,Full-history,Funds only,14,1,5,4
+Combined,Full-history,Simple fund blend,14,1,0,0
+Combined,Full-history,Best-correlation single fund,14,0,1,0
+Combined,Full-history,Lowest-error single fund,14,0,1,0
+Combined,Full-history,Forward compact 3,14,7,10,10
+Combined,Full-history,Top-weight refit 3,14,7,7,7
+Combined,Full-history,Forward compact 5,14,9,11,11
+Combined,Full-history,Top-weight refit 5,14,8,11,11
+Combined,Full-history,Forward compact 8,14,10,11,11
+Combined,Full-history,Top-weight refit 8,14,10,11,11
+Combined,Full-history,Float size proxy top 30 + funds,7,0,7,7
+Combined,Full-history,Float size proxy top 30 stocks only,7,0,0,0
+Combined,Full-history,Float size proxy top 50 + funds,7,0,7,7
+Combined,Full-history,Float size proxy top 50 stocks only,7,0,0,0
+Combined,Full-history,Float size proxy top 100 + funds,7,0,7,7
+Combined,Full-history,Liquidity top 30 + funds,14,6,12,12
+Combined,Full-history,Liquidity top 30 stocks only,14,0,0,0
+Combined,Full-history,Liquidity top 50 + funds,14,7,11,11
+Combined,Full-history,Liquidity top 50 stocks only,14,0,0,0
+Combined,Full-history,Liquidity top 100 + funds,7,0,7,7
+Combined,Full-history,Sector-balanced 50 + funds,7,0,7,7
+Combined,Full-history,"Liquid 30, one share class per issuer + funds",7,7,5,5
+Combined,Chronological diagnostic,All stocks + funds,14,14,1,1
+Combined,Chronological diagnostic,All stocks only,14,0,0,0
+Combined,Chronological diagnostic,Funds only,14,9,2,2
+Combined,Chronological diagnostic,Simple fund blend,14,9,0,0
+Combined,Chronological diagnostic,Best-correlation single fund,14,7,4,1
+Combined,Chronological diagnostic,Lowest-error single fund,14,7,4,0
+Combined,Chronological diagnostic,Forward compact 3,14,11,4,2
+Combined,Chronological diagnostic,Top-weight refit 3,14,11,5,2
+Combined,Chronological diagnostic,Forward compact 5,14,13,2,2
+Combined,Chronological diagnostic,Top-weight refit 5,14,12,5,4
+Combined,Chronological diagnostic,Forward compact 8,14,12,1,1
+Combined,Chronological diagnostic,Top-weight refit 8,14,12,1,1
+Combined,Chronological diagnostic,Float size proxy top 30 + funds,7,4,3,1
+Combined,Chronological diagnostic,Float size proxy top 30 stocks only,7,0,0,0
+Combined,Chronological diagnostic,Float size proxy top 50 + funds,7,5,5,3
+Combined,Chronological diagnostic,Float size proxy top 50 stocks only,7,0,0,0
+Combined,Chronological diagnostic,Float size proxy top 100 + funds,7,5,2,0
+Combined,Chronological diagnostic,Liquidity top 30 + funds,14,12,3,1
+Combined,Chronological diagnostic,Liquidity top 30 stocks only,14,0,0,0
+Combined,Chronological diagnostic,Liquidity top 50 + funds,14,13,3,2
+Combined,Chronological diagnostic,Liquidity top 50 stocks only,14,0,0,0
+Combined,Chronological diagnostic,Liquidity top 100 + funds,7,6,4,2
+Combined,Chronological diagnostic,Sector-balanced 50 + funds,7,6,5,4
+Combined,Chronological diagnostic,"Liquid 30, one share class per issuer + funds",7,6,1,1
+China,Full-history,All stocks + funds,7,7,7,7
+China,Full-history,All stocks only,7,0,0,0
+China,Full-history,Funds only,7,0,5,4
+China,Full-history,Simple fund blend,7,0,0,0
+China,Full-history,Best-correlation single fund,7,0,1,0
+China,Full-history,Lowest-error single fund,7,0,1,0
+China,Full-history,Forward compact 3,7,0,6,6
+China,Full-history,Top-weight refit 3,7,0,3,3
+China,Full-history,Forward compact 5,7,2,7,7
+China,Full-history,Top-weight refit 5,7,1,7,7
+China,Full-history,Forward compact 8,7,3,7,7
+China,Full-history,Top-weight refit 8,7,3,7,7
+China,Full-history,Float size proxy top 30 + funds,7,0,7,7
+China,Full-history,Float size proxy top 30 stocks only,7,0,0,0
+China,Full-history,Float size proxy top 50 + funds,7,0,7,7
+China,Full-history,Float size proxy top 50 stocks only,7,0,0,0
+China,Full-history,Float size proxy top 100 + funds,7,0,7,7
+China,Full-history,Liquidity top 30 + funds,7,0,7,7
+China,Full-history,Liquidity top 30 stocks only,7,0,0,0
+China,Full-history,Liquidity top 50 + funds,7,0,7,7
+China,Full-history,Liquidity top 50 stocks only,7,0,0,0
+China,Full-history,Liquidity top 100 + funds,7,0,7,7
+China,Full-history,Sector-balanced 50 + funds,7,0,7,7
+China,Chronological diagnostic,All stocks + funds,7,7,1,1
+China,Chronological diagnostic,All stocks only,7,0,0,0
+China,Chronological diagnostic,Funds only,7,4,2,2
+China,Chronological diagnostic,Simple fund blend,7,4,0,0
+China,Chronological diagnostic,Best-correlation single fund,7,4,2,1
+China,Chronological diagnostic,Lowest-error single fund,7,4,2,0
+China,Chronological diagnostic,Forward compact 3,7,4,3,2
+China,Chronological diagnostic,Top-weight refit 3,7,4,3,1
+China,Chronological diagnostic,Forward compact 5,7,6,2,2
+China,Chronological diagnostic,Top-weight refit 5,7,5,5,4
+China,Chronological diagnostic,Forward compact 8,7,5,1,1
+China,Chronological diagnostic,Top-weight refit 8,7,5,1,1
+China,Chronological diagnostic,Float size proxy top 30 + funds,7,4,3,1
+China,Chronological diagnostic,Float size proxy top 30 stocks only,7,0,0,0
+China,Chronological diagnostic,Float size proxy top 50 + funds,7,5,5,3
+China,Chronological diagnostic,Float size proxy top 50 stocks only,7,0,0,0
+China,Chronological diagnostic,Float size proxy top 100 + funds,7,5,2,0
+China,Chronological diagnostic,Liquidity top 30 + funds,7,6,2,1
+China,Chronological diagnostic,Liquidity top 30 stocks only,7,0,0,0
+China,Chronological diagnostic,Liquidity top 50 + funds,7,6,2,1
+China,Chronological diagnostic,Liquidity top 50 stocks only,7,0,0,0
+China,Chronological diagnostic,Liquidity top 100 + funds,7,6,4,2
+China,Chronological diagnostic,Sector-balanced 50 + funds,7,6,5,4
+Brazil,Full-history,All stocks + funds,7,7,4,4
+Brazil,Full-history,All stocks only,7,0,0,0
+Brazil,Full-history,Funds only,7,1,0,0
+Brazil,Full-history,Simple fund blend,7,1,0,0
+Brazil,Full-history,Best-correlation single fund,7,0,0,0
+Brazil,Full-history,Lowest-error single fund,7,0,0,0
+Brazil,Full-history,Forward compact 3,7,7,4,4
+Brazil,Full-history,Top-weight refit 3,7,7,4,4
+Brazil,Full-history,Forward compact 5,7,7,4,4
+Brazil,Full-history,Top-weight refit 5,7,7,4,4
+Brazil,Full-history,Forward compact 8,7,7,4,4
+Brazil,Full-history,Top-weight refit 8,7,7,4,4
+Brazil,Full-history,Liquidity top 30 + funds,7,6,5,5
+Brazil,Full-history,Liquidity top 30 stocks only,7,0,0,0
+Brazil,Full-history,Liquidity top 50 + funds,7,7,4,4
+Brazil,Full-history,Liquidity top 50 stocks only,7,0,0,0
+Brazil,Full-history,"Liquid 30, one share class per issuer + funds",7,7,5,5
+Brazil,Chronological diagnostic,All stocks + funds,7,7,0,0
+Brazil,Chronological diagnostic,All stocks only,7,0,0,0
+Brazil,Chronological diagnostic,Funds only,7,5,0,0
+Brazil,Chronological diagnostic,Simple fund blend,7,5,0,0
+Brazil,Chronological diagnostic,Best-correlation single fund,7,3,2,0
+Brazil,Chronological diagnostic,Lowest-error single fund,7,3,2,0
+Brazil,Chronological diagnostic,Forward compact 3,7,7,1,0
+Brazil,Chronological diagnostic,Top-weight refit 3,7,7,2,1
+Brazil,Chronological diagnostic,Forward compact 5,7,7,0,0
+Brazil,Chronological diagnostic,Top-weight refit 5,7,7,0,0
+Brazil,Chronological diagnostic,Forward compact 8,7,7,0,0
+Brazil,Chronological diagnostic,Top-weight refit 8,7,7,0,0
+Brazil,Chronological diagnostic,Liquidity top 30 + funds,7,6,1,0
+Brazil,Chronological diagnostic,Liquidity top 30 stocks only,7,0,0,0
+Brazil,Chronological diagnostic,Liquidity top 50 + funds,7,7,1,1
+Brazil,Chronological diagnostic,Liquidity top 50 stocks only,7,0,0,0
+Brazil,Chronological diagnostic,"Liquid 30, one share class per issuer + funds",7,6,1,1

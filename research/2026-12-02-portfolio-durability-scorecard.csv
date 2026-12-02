@@ -1,0 +1,391 @@
+experiment,cadence,market,target_group,rule,cases,wins_vs_simple,wins_vs_single,wins_vs_both,below_cash_rmse,median_positions,median_orders_week,median_fee_drag_pct
+Four expanding historical cutoffs,weekly,Combined,All targets,Broad stocks and funds,84,12,19,8,40,27.0,3.4813941299790354,1.1138875136338027
+Four expanding historical cutoffs,weekly,Combined,All targets,Simple fund blend,84,0,35,0,48,2.0,1.51,0.48410427165641334
+Four expanding historical cutoffs,weekly,Combined,All targets,Funds only,84,23,43,8,53,3.0,1.56,0.5053236782970238
+Four expanding historical cutoffs,weekly,Combined,All targets,Standalone chosen on training RMSE,84,22,0,0,45,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,Combined,All targets,Top-weight refit 3,84,13,30,9,42,3.0,2.2888888888888888,0.7103483030095794
+Four expanding historical cutoffs,weekly,Combined,All targets,Top-weight refit 5,84,15,24,10,42,5.0,3.11126526082131,0.9427030318443449
+Four expanding historical cutoffs,weekly,Combined,All targets,Top-weight refit 8,84,12,18,8,38,8.0,3.618872549019608,1.1191778707365896
+Four expanding historical cutoffs,weekly,Combined,All targets,Liquid 30 plus funds,84,20,33,15,43,9.0,2.4294871794871797,0.7772512297924311
+Four expanding historical cutoffs,weekly,Combined,All targets,Liquid 50 plus funds,84,21,31,15,46,9.0,2.733031674208145,0.8444923474907011
+Four expanding historical cutoffs,weekly,Combined,All targets,Liquid 100 plus funds,56,11,16,8,25,16.5,4.425686274509804,1.3488038456162859
+Four expanding historical cutoffs,weekly,Combined,All targets,Five with 50% cap and 1% minimum,84,24,32,17,49,5.0,2.8027777777777776,0.9277821381428965
+Four expanding historical cutoffs,weekly,Combined,FX,Broad stocks and funds,48,6,15,5,11,43.0,3.7450980392156863,1.1721458182494213
+Four expanding historical cutoffs,weekly,Combined,FX,Simple fund blend,48,0,27,0,14,3.0,1.56,0.5221817442648268
+Four expanding historical cutoffs,weekly,Combined,FX,Funds only,48,14,35,8,19,3.5,1.6696832579185519,0.5744831900956711
+Four expanding historical cutoffs,weekly,Combined,FX,Standalone chosen on training RMSE,48,3,0,0,11,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,Combined,FX,Top-weight refit 3,48,4,23,4,13,3.0,2.2427884615384617,0.7477464596472008
+Four expanding historical cutoffs,weekly,Combined,FX,Top-weight refit 5,48,7,20,7,12,5.0,2.708333333333333,0.9018486772514307
+Four expanding historical cutoffs,weekly,Combined,FX,Top-weight refit 8,48,6,15,5,12,8.0,3.0784313725490193,0.9941745563416293
+Four expanding historical cutoffs,weekly,Combined,FX,Liquid 30 plus funds,48,12,25,10,15,9.0,2.7150735294117645,0.8534551887241878
+Four expanding historical cutoffs,weekly,Combined,FX,Liquid 50 plus funds,48,10,23,8,16,11.0,2.7708333333333335,0.9238987091162567
+Four expanding historical cutoffs,weekly,Combined,FX,Liquid 100 plus funds,32,7,12,6,8,26.0,4.425686274509804,1.3488038456162859
+Four expanding historical cutoffs,weekly,Combined,FX,Five with 50% cap and 1% minimum,48,19,26,12,17,5.0,2.635416666666667,0.8491033863866031
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Broad stocks and funds,36,6,4,3,29,23.5,3.4813941299790354,1.1010984902678804
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Simple fund blend,36,0,8,0,34,2.0,1.48,0.465801278563696
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Funds only,36,9,8,0,34,2.0,1.49,0.4691031974346348
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Standalone chosen on training RMSE,36,19,0,0,34,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Top-weight refit 3,36,9,7,5,29,3.0,2.2888888888888888,0.7103483030095794
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Top-weight refit 5,36,8,4,3,30,5.0,3.2867647058823533,1.0009197964876984
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Top-weight refit 8,36,6,3,3,26,8.0,4.1166142557651995,1.2301245748725096
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Liquid 30 plus funds,36,8,8,5,28,6.0,2.40625,0.7399926002046217
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Liquid 50 plus funds,36,11,8,7,30,7.0,2.733031674208145,0.834419734088411
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Liquid 100 plus funds,24,4,4,2,17,14.5,4.843333333333333,1.4833906056914952
+Four expanding historical cutoffs,weekly,Combined,Equity/index,Five with 50% cap and 1% minimum,36,5,6,5,32,5.0,3.0103846153846154,0.976596896874754
+Four expanding historical cutoffs,weekly,China,All targets,Broad stocks and funds,28,5,5,4,13,40.5,3.4813941299790354,1.1010984902678804
+Four expanding historical cutoffs,weekly,China,All targets,Simple fund blend,28,0,16,0,19,2.0,0.5749019607843138,0.17144615111117636
+Four expanding historical cutoffs,weekly,China,All targets,Funds only,28,6,17,4,18,3.0,0.47549019607843135,0.14785157685677103
+Four expanding historical cutoffs,weekly,China,All targets,Standalone chosen on training RMSE,28,6,0,0,19,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,China,All targets,Top-weight refit 3,28,7,14,4,16,3.0,1.6701886792452831,0.5046162431591124
+Four expanding historical cutoffs,weekly,China,All targets,Top-weight refit 5,28,9,9,6,14,5.0,2.614583333333333,0.7812156768549645
+Four expanding historical cutoffs,weekly,China,All targets,Top-weight refit 8,28,6,4,4,14,8.0,3.5841666666666665,1.0768632545420154
+Four expanding historical cutoffs,weekly,China,All targets,Liquid 30 plus funds,28,12,15,9,19,7.0,1.6736958934517203,0.5026654664050879
+Four expanding historical cutoffs,weekly,China,All targets,Liquid 50 plus funds,28,12,14,9,18,8.0,1.5862005179430263,0.486721665840352
+Four expanding historical cutoffs,weekly,China,All targets,Liquid 100 plus funds,28,10,16,8,19,9.0,1.7769607843137254,0.5432313057880787
+Four expanding historical cutoffs,weekly,China,All targets,Five with 50% cap and 1% minimum,28,11,16,10,19,5.0,1.821764705882353,0.5502640810172441
+Four expanding historical cutoffs,weekly,China,FX,Broad stocks and funds,16,2,2,2,2,47.0,3.3848039215686274,1.0484335192377991
+Four expanding historical cutoffs,weekly,China,FX,Simple fund blend,16,0,12,0,8,3.0,0.36772798742138363,0.1119764802318099
+Four expanding historical cutoffs,weekly,China,FX,Funds only,16,4,13,4,7,4.0,0.27096436058700213,0.08786091110600418
+Four expanding historical cutoffs,weekly,China,FX,Standalone chosen on training RMSE,16,2,0,0,8,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,China,FX,Top-weight refit 3,16,1,10,1,5,3.0,0.39419163891971887,0.1211109969570951
+Four expanding historical cutoffs,weekly,China,FX,Top-weight refit 5,16,4,7,4,3,4.5,1.1013071895424837,0.3290638552343611
+Four expanding historical cutoffs,weekly,China,FX,Top-weight refit 8,16,3,2,2,3,8.0,2.534313725490196,0.7483270033782845
+Four expanding historical cutoffs,weekly,China,FX,Liquid 30 plus funds,16,8,11,7,8,9.0,1.425314465408805,0.43079552560020107
+Four expanding historical cutoffs,weekly,China,FX,Liquid 50 plus funds,16,7,10,6,7,11.0,1.4375,0.4418080843799661
+Four expanding historical cutoffs,weekly,China,FX,Liquid 100 plus funds,16,6,12,6,8,12.5,1.72140522875817,0.5252770451673969
+Four expanding historical cutoffs,weekly,China,FX,Five with 50% cap and 1% minimum,16,8,12,7,8,5.0,1.4338235294117647,0.4299054282095855
+Four expanding historical cutoffs,weekly,China,Equity/index,Broad stocks and funds,12,3,3,2,11,33.0,3.4813941299790354,1.1010984902678804
+Four expanding historical cutoffs,weekly,China,Equity/index,Simple fund blend,12,0,4,0,11,2.0,1.392156862745098,0.424314023878754
+Four expanding historical cutoffs,weekly,China,Equity/index,Funds only,12,2,4,0,11,2.0,1.4458823529411764,0.4382068474457755
+Four expanding historical cutoffs,weekly,China,Equity/index,Standalone chosen on training RMSE,12,4,0,0,11,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,China,Equity/index,Top-weight refit 3,12,6,4,3,11,3.0,2.089019607843137,0.6322073589858299
+Four expanding historical cutoffs,weekly,China,Equity/index,Top-weight refit 5,12,5,2,2,11,5.0,3.2382075471698113,0.9863636799190567
+Four expanding historical cutoffs,weekly,China,Equity/index,Top-weight refit 8,12,3,2,2,11,8.0,4.1166142557651995,1.2301245748725096
+Four expanding historical cutoffs,weekly,China,Equity/index,Liquid 30 plus funds,12,4,4,2,11,4.0,1.7845911949685536,0.5396444894764045
+Four expanding historical cutoffs,weekly,China,Equity/index,Liquid 50 plus funds,12,5,4,3,11,5.0,1.7279874213836477,0.523410262741729
+Four expanding historical cutoffs,weekly,China,Equity/index,Liquid 100 plus funds,12,4,4,2,11,6.0,1.8050000000000002,0.5501201978478583
+Four expanding historical cutoffs,weekly,China,Equity/index,Five with 50% cap and 1% minimum,12,3,4,3,11,5.0,1.9638888888888888,0.5954665030989078
+Four expanding historical cutoffs,weekly,Brazil,All targets,Broad stocks and funds,28,6,14,4,20,7.5,2.638076923076923,0.8335780459712016
+Four expanding historical cutoffs,weekly,Brazil,All targets,Simple fund blend,28,0,18,0,17,2.0,1.6018099547511313,0.5348741298797439
+Four expanding historical cutoffs,weekly,Brazil,All targets,Funds only,28,0,18,0,17,2.0,1.6018099547511313,0.5348741298797439
+Four expanding historical cutoffs,weekly,Brazil,All targets,Standalone chosen on training RMSE,28,7,0,0,11,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,Brazil,All targets,Top-weight refit 3,28,6,16,5,19,3.0,2.199519230769231,0.7059702894402007
+Four expanding historical cutoffs,weekly,Brazil,All targets,Top-weight refit 5,28,6,15,4,20,5.0,2.769230769230769,0.8541787771358804
+Four expanding historical cutoffs,weekly,Brazil,All targets,Top-weight refit 8,28,6,14,4,20,7.5,2.638076923076923,0.8339448351662883
+Four expanding historical cutoffs,weekly,Brazil,All targets,Liquid 30 plus funds,28,7,18,6,18,6.0,2.3426923076923076,0.7399926002046217
+Four expanding historical cutoffs,weekly,Brazil,All targets,Liquid 50 plus funds,28,8,17,6,20,6.0,2.5900735294117645,0.8135606395534045
+Four expanding historical cutoffs,weekly,Brazil,All targets,Five with 50% cap and 1% minimum,28,6,14,6,19,5.0,2.9411764705882355,0.9489195642261037
+Four expanding historical cutoffs,weekly,Brazil,FX,Broad stocks and funds,16,3,13,3,9,7.5,2.2836538461538463,0.7602913510131775
+Four expanding historical cutoffs,weekly,Brazil,FX,Simple fund blend,16,0,14,0,6,2.5,1.6696832579185519,0.5744831900956711
+Four expanding historical cutoffs,weekly,Brazil,FX,Funds only,16,0,14,0,6,2.5,1.6696832579185519,0.5744831900956711
+Four expanding historical cutoffs,weekly,Brazil,FX,Standalone chosen on training RMSE,16,1,0,0,0,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,Brazil,FX,Top-weight refit 3,16,3,13,3,8,3.0,2.2427884615384617,0.7477464596472008
+Four expanding historical cutoffs,weekly,Brazil,FX,Top-weight refit 5,16,3,13,3,9,5.0,2.5128205128205128,0.816459654255362
+Four expanding historical cutoffs,weekly,Brazil,FX,Top-weight refit 8,16,3,13,3,9,7.5,2.3253205128205128,0.7711305669731575
+Four expanding historical cutoffs,weekly,Brazil,FX,Liquid 30 plus funds,16,3,14,3,7,6.0,2.1610576923076925,0.7221372231952111
+Four expanding historical cutoffs,weekly,Brazil,FX,Liquid 50 plus funds,16,2,13,2,9,6.0,2.293269230769231,0.7616349256877712
+Four expanding historical cutoffs,weekly,Brazil,FX,Five with 50% cap and 1% minimum,16,5,13,5,9,5.0,2.408333333333333,0.798560713513396
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Broad stocks and funds,12,3,1,1,11,7.5,2.7279411764705883,0.8446886832516229
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Simple fund blend,12,0,4,0,11,2.0,1.4908333333333332,0.4707097421298714
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Funds only,12,0,4,0,11,2.0,1.4908333333333332,0.4707097421298714
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Standalone chosen on training RMSE,12,6,0,0,11,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Top-weight refit 3,12,3,3,2,11,3.0,2.199519230769231,0.7017642568068263
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Top-weight refit 5,12,3,2,1,11,5.0,2.8365384615384617,0.8541787771358804
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Top-weight refit 8,12,3,1,1,11,7.5,2.7279411764705883,0.8446886832516227
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Liquid 30 plus funds,12,4,4,3,11,5.0,2.40625,0.7399926002046217
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Liquid 50 plus funds,12,6,4,4,11,6.5,2.6826923076923075,0.8250241358991219
+Four expanding historical cutoffs,weekly,Brazil,Equity/index,Five with 50% cap and 1% minimum,12,1,1,1,10,5.0,3.133529411764706,1.0209507722730566
+Four expanding historical cutoffs,weekly,Japan,All targets,Broad stocks and funds,28,1,0,0,7,46.0,8.278891509433961,2.5086570476242795
+Four expanding historical cutoffs,weekly,Japan,All targets,Simple fund blend,28,0,1,0,12,3.0,1.6941666666666666,0.5251086001891396
+Four expanding historical cutoffs,weekly,Japan,All targets,Funds only,28,17,8,4,18,3.5,2.38875,0.7609481288153552
+Four expanding historical cutoffs,weekly,Japan,All targets,Standalone chosen on training RMSE,28,9,0,0,15,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,Japan,All targets,Top-weight refit 3,28,0,0,0,7,3.0,2.640754716981132,0.9144538440232217
+Four expanding historical cutoffs,weekly,Japan,All targets,Top-weight refit 5,28,0,0,0,8,5.0,4.128537735849056,1.3555233429761513
+Four expanding historical cutoffs,weekly,Japan,All targets,Top-weight refit 8,28,0,0,0,4,8.0,5.9396969696969695,1.849757132522839
+Four expanding historical cutoffs,weekly,Japan,All targets,Liquid 30 plus funds,28,1,0,0,6,20.0,7.52751572327044,2.26442882696393
+Four expanding historical cutoffs,weekly,Japan,All targets,Liquid 50 plus funds,28,1,0,0,8,27.5,8.11320754716981,2.4307177577137784
+Four expanding historical cutoffs,weekly,Japan,All targets,Liquid 100 plus funds,28,1,0,0,6,35.5,8.397547169811322,2.504799322074099
+Four expanding historical cutoffs,weekly,Japan,All targets,Five with 50% cap and 1% minimum,28,7,2,1,11,5.0,3.59125,1.1344910285055314
+Four expanding historical cutoffs,weekly,Japan,FX,Broad stocks and funds,16,1,0,0,0,53.0,7.09433962264151,2.170861391535113
+Four expanding historical cutoffs,weekly,Japan,FX,Simple fund blend,16,0,1,0,0,3.0,1.6941666666666666,0.5331248472406249
+Four expanding historical cutoffs,weekly,Japan,FX,Funds only,16,10,8,4,6,5.0,2.9121462264150946,0.9114163446600612
+Four expanding historical cutoffs,weekly,Japan,FX,Standalone chosen on training RMSE,16,0,0,0,3,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,Japan,FX,Top-weight refit 3,16,0,0,0,0,3.0,2.623030303030303,0.9089189756410907
+Four expanding historical cutoffs,weekly,Japan,FX,Top-weight refit 5,16,0,0,0,0,5.0,4.077735849056603,1.305591935554681
+Four expanding historical cutoffs,weekly,Japan,FX,Top-weight refit 8,16,0,0,0,0,8.0,5.733939393939394,1.755233391771214
+Four expanding historical cutoffs,weekly,Japan,FX,Liquid 30 plus funds,16,1,0,0,0,25.0,7.46501572327044,2.231769630650107
+Four expanding historical cutoffs,weekly,Japan,FX,Liquid 50 plus funds,16,1,0,0,0,31.0,7.669811320754717,2.2868983899376856
+Four expanding historical cutoffs,weekly,Japan,FX,Liquid 100 plus funds,16,1,0,0,0,39.0,7.711674528301886,2.312808225027063
+Four expanding historical cutoffs,weekly,Japan,FX,Five with 50% cap and 1% minimum,16,6,1,0,0,5.0,3.7687878787878786,1.1723575049180641
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Broad stocks and funds,12,0,0,0,7,23.5,9.75,2.929351557628904
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Simple fund blend,12,0,0,0,12,2.0,1.6941666666666666,0.5234337559394164
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Funds only,12,7,0,0,12,2.0,1.6941666666666666,0.5234337561584486
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Standalone chosen on training RMSE,12,9,0,0,12,1.0,0.0,0.0
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Top-weight refit 3,12,0,0,0,7,3.0,2.6540880503144653,0.9397519711605731
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Top-weight refit 5,12,0,0,0,8,5.0,4.184659090909091,1.3739757600147318
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Top-weight refit 8,12,0,0,0,4,8.0,6.327044025157233,2.0143463426175057
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Liquid 30 plus funds,12,0,0,0,6,13.0,7.852201257861635,2.4246364972233945
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Liquid 50 plus funds,12,0,0,0,8,15.0,8.530463836477988,2.5985115904252427
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Liquid 100 plus funds,12,0,0,0,6,20.0,9.06937893081761,2.7624777924936046
+Four expanding historical cutoffs,weekly,Japan,Equity/index,Five with 50% cap and 1% minimum,12,1,1,1,11,5.0,3.201212121212121,1.053812298772383
+Four expanding historical cutoffs,monthly,Combined,All targets,Broad stocks and funds,84,12,20,8,40,27.0,1.9166666666666667,0.5871822967690816
+Four expanding historical cutoffs,monthly,Combined,All targets,Simple fund blend,84,0,35,0,48,2.0,0.37735849056603776,0.13108429116685955
+Four expanding historical cutoffs,monthly,Combined,All targets,Funds only,84,23,42,8,53,3.0,0.4230769230769231,0.15577026783960607
+Four expanding historical cutoffs,monthly,Combined,All targets,Standalone chosen on training RMSE,84,22,0,0,45,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,Combined,All targets,Top-weight refit 3,84,13,28,7,43,3.0,0.6076388888888888,0.22723118366877737
+Four expanding historical cutoffs,monthly,Combined,All targets,Top-weight refit 5,84,16,25,12,42,5.0,0.9029034690799397,0.3132830318284515
+Four expanding historical cutoffs,monthly,Combined,All targets,Top-weight refit 8,84,11,19,8,37,8.0,1.2214206437291897,0.3996889574141462
+Four expanding historical cutoffs,monthly,Combined,All targets,Liquid 30 plus funds,84,20,34,15,43,9.0,0.8570833333333333,0.278953830494167
+Four expanding historical cutoffs,monthly,Combined,All targets,Liquid 50 plus funds,84,21,32,15,46,9.0,0.9166666666666666,0.31040171576605347
+Four expanding historical cutoffs,monthly,Combined,All targets,Liquid 100 plus funds,56,11,16,8,26,16.5,1.826470588235294,0.5923870467634753
+Four expanding historical cutoffs,monthly,Combined,All targets,Five with 50% cap and 1% minimum,84,25,32,18,49,5.0,0.7756813417190775,0.2824399020582159
+Four expanding historical cutoffs,monthly,Combined,FX,Broad stocks and funds,48,6,15,5,11,43.0,1.7933006535947713,0.5450350123615262
+Four expanding historical cutoffs,monthly,Combined,FX,Simple fund blend,48,0,27,0,14,3.0,0.3675,0.13083579060412384
+Four expanding historical cutoffs,monthly,Combined,FX,Funds only,48,14,34,8,19,3.5,0.4583333333333333,0.20379979915220198
+Four expanding historical cutoffs,monthly,Combined,FX,Standalone chosen on training RMSE,48,3,0,0,11,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,Combined,FX,Top-weight refit 3,48,4,22,3,14,3.0,0.5905297532656023,0.22770567672862732
+Four expanding historical cutoffs,monthly,Combined,FX,Top-weight refit 5,48,8,20,8,12,5.0,0.875,0.2976908763162792
+Four expanding historical cutoffs,monthly,Combined,FX,Top-weight refit 8,48,5,15,5,11,8.0,1.0490196078431373,0.35332879011143153
+Four expanding historical cutoffs,monthly,Combined,FX,Liquid 30 plus funds,48,12,26,10,15,9.0,1.0606617647058822,0.3465903717990536
+Four expanding historical cutoffs,monthly,Combined,FX,Liquid 50 plus funds,48,10,24,8,16,11.0,0.9903846153846154,0.33426516824482133
+Four expanding historical cutoffs,monthly,Combined,FX,Liquid 100 plus funds,32,7,12,6,8,26.0,1.9464705882352942,0.5948723531270943
+Four expanding historical cutoffs,monthly,Combined,FX,Five with 50% cap and 1% minimum,48,20,26,13,17,5.0,0.8033088235294117,0.2922027719878588
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Broad stocks and funds,36,6,5,3,29,23.5,1.9861111111111112,0.6192909114588145
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Simple fund blend,36,0,8,0,34,2.0,0.39607843137254906,0.13108429116685955
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Funds only,36,9,8,0,34,2.0,0.4,0.13127167224005282
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Standalone chosen on training RMSE,36,19,0,0,34,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Top-weight refit 3,36,9,6,4,29,3.0,0.62,0.22556105663027565
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Top-weight refit 5,36,8,5,4,30,5.0,0.9328523862375139,0.31898863219867624
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Top-weight refit 8,36,6,4,3,26,8.0,1.33684794672586,0.43287503689363227
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Liquid 30 plus funds,36,8,8,5,28,6.0,0.768888888888889,0.26057849785007087
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Liquid 50 plus funds,36,11,8,7,30,7.0,0.8970588235294117,0.2953660222695558
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Liquid 100 plus funds,24,4,4,2,18,14.5,1.65,0.540971887178332
+Four expanding historical cutoffs,monthly,Combined,Equity/index,Five with 50% cap and 1% minimum,36,5,6,5,32,5.0,0.7714078374455733,0.2804147244084366
+Four expanding historical cutoffs,monthly,China,All targets,Broad stocks and funds,28,5,5,4,13,40.5,1.9166666666666667,0.5871822967690816
+Four expanding historical cutoffs,monthly,China,All targets,Simple fund blend,28,0,16,0,19,2.0,0.3020833333333333,0.08851791853512575
+Four expanding historical cutoffs,monthly,China,All targets,Funds only,28,6,17,4,18,3.0,0.28594771241830064,0.08500845445582204
+Four expanding historical cutoffs,monthly,China,All targets,Standalone chosen on training RMSE,28,6,0,0,19,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,China,All targets,Top-weight refit 3,28,7,13,3,16,3.0,0.4847169811320755,0.15201111625904434
+Four expanding historical cutoffs,monthly,China,All targets,Top-weight refit 5,28,9,10,7,14,5.0,0.7990196078431373,0.2603315084907124
+Four expanding historical cutoffs,monthly,China,All targets,Top-weight refit 8,28,5,4,4,13,8.0,1.2018128005919348,0.3725797950822004
+Four expanding historical cutoffs,monthly,China,All targets,Liquid 30 plus funds,28,12,16,9,19,7.0,0.668235294117647,0.2064643625787019
+Four expanding historical cutoffs,monthly,China,All targets,Liquid 50 plus funds,28,12,15,9,18,8.0,0.6707516339869282,0.21170540874833432
+Four expanding historical cutoffs,monthly,China,All targets,Liquid 100 plus funds,28,10,16,8,19,9.0,0.679622641509434,0.21269417681735098
+Four expanding historical cutoffs,monthly,China,All targets,Five with 50% cap and 1% minimum,28,12,16,11,19,5.0,0.6407547169811321,0.20076237450245138
+Four expanding historical cutoffs,monthly,China,FX,Broad stocks and funds,16,2,2,2,2,47.0,1.7933006535947713,0.5450350123615262
+Four expanding historical cutoffs,monthly,China,FX,Simple fund blend,16,0,12,0,8,3.0,0.2211111111111111,0.06423457922526324
+Four expanding historical cutoffs,monthly,China,FX,Funds only,16,4,13,4,7,4.0,0.20784313725490197,0.06141729328887233
+Four expanding historical cutoffs,monthly,China,FX,Standalone chosen on training RMSE,16,2,0,0,8,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,China,FX,Top-weight refit 3,16,1,9,0,5,3.0,0.22875816993464052,0.0681963142174756
+Four expanding historical cutoffs,monthly,China,FX,Top-weight refit 5,16,4,7,4,3,4.5,0.5089869281045751,0.14792046638603157
+Four expanding historical cutoffs,monthly,China,FX,Top-weight refit 8,16,2,2,2,2,8.0,0.9950980392156863,0.3037568220441909
+Four expanding historical cutoffs,monthly,China,FX,Liquid 30 plus funds,16,8,12,7,8,9.0,0.7361111111111112,0.22559287307482603
+Four expanding historical cutoffs,monthly,China,FX,Liquid 50 plus funds,16,7,11,6,7,11.0,0.772875816993464,0.23660453289840727
+Four expanding historical cutoffs,monthly,China,FX,Liquid 100 plus funds,16,6,12,6,8,12.5,0.7001633986928104,0.2173188624689137
+Four expanding historical cutoffs,monthly,China,FX,Five with 50% cap and 1% minimum,16,9,12,8,8,5.0,0.6355555555555557,0.19496928618609516
+Four expanding historical cutoffs,monthly,China,Equity/index,Broad stocks and funds,12,3,3,2,11,33.0,1.9861111111111112,0.6192909114588145
+Four expanding historical cutoffs,monthly,China,Equity/index,Simple fund blend,12,0,4,0,11,2.0,0.39607843137254906,0.13063187386710323
+Four expanding historical cutoffs,monthly,China,Equity/index,Funds only,12,2,4,0,11,2.0,0.4,0.1312150254495587
+Four expanding historical cutoffs,monthly,China,Equity/index,Standalone chosen on training RMSE,12,4,0,0,11,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,China,Equity/index,Top-weight refit 3,12,6,4,3,11,3.0,0.5643137254901961,0.18426672622564838
+Four expanding historical cutoffs,monthly,China,Equity/index,Top-weight refit 5,12,5,3,3,11,5.0,0.8933962264150943,0.30172805160109434
+Four expanding historical cutoffs,monthly,China,Equity/index,Top-weight refit 8,12,3,2,2,11,8.0,1.33684794672586,0.43287503689363227
+Four expanding historical cutoffs,monthly,China,Equity/index,Liquid 30 plus funds,12,4,4,2,11,4.0,0.5571587125416204,0.17946110439320773
+Four expanding historical cutoffs,monthly,China,Equity/index,Liquid 50 plus funds,12,5,4,3,11,5.0,0.5760266370699223,0.18500370615843365
+Four expanding historical cutoffs,monthly,China,Equity/index,Liquid 100 plus funds,12,4,4,2,11,6.0,0.6509433962264151,0.20040228995923198
+Four expanding historical cutoffs,monthly,China,Equity/index,Five with 50% cap and 1% minimum,12,3,4,3,11,5.0,0.6407547169811321,0.20499123793577512
+Four expanding historical cutoffs,monthly,Brazil,All targets,Broad stocks and funds,28,6,15,4,20,7.5,0.92875,0.32009824951062016
+Four expanding historical cutoffs,monthly,Brazil,All targets,Simple fund blend,28,0,18,0,17,2.0,0.44916666666666666,0.16880558044694366
+Four expanding historical cutoffs,monthly,Brazil,All targets,Funds only,28,0,18,0,17,2.0,0.44916666666666666,0.16880558044694366
+Four expanding historical cutoffs,monthly,Brazil,All targets,Standalone chosen on training RMSE,28,7,0,0,11,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,Brazil,All targets,Top-weight refit 3,28,6,15,4,20,3.0,0.625,0.22735044882929026
+Four expanding historical cutoffs,monthly,Brazil,All targets,Top-weight refit 5,28,7,15,5,20,5.0,0.8701923076923077,0.2961246284252377
+Four expanding historical cutoffs,monthly,Brazil,All targets,Top-weight refit 8,28,6,15,4,20,7.5,0.92875,0.32009824951062005
+Four expanding historical cutoffs,monthly,Brazil,All targets,Liquid 30 plus funds,28,7,18,6,18,6.0,0.7403846153846154,0.25584432288548475
+Four expanding historical cutoffs,monthly,Brazil,All targets,Liquid 50 plus funds,28,8,17,6,20,6.0,0.8333333333333334,0.2836095289525423
+Four expanding historical cutoffs,monthly,Brazil,All targets,Five with 50% cap and 1% minimum,28,6,14,6,19,5.0,0.7692307692307693,0.28174292127970524
+Four expanding historical cutoffs,monthly,Brazil,FX,Broad stocks and funds,16,3,13,3,9,7.5,0.875,0.32296777824666406
+Four expanding historical cutoffs,monthly,Brazil,FX,Simple fund blend,16,0,14,0,6,2.5,0.4583333333333333,0.20816400600107302
+Four expanding historical cutoffs,monthly,Brazil,FX,Funds only,16,0,14,0,6,2.5,0.4583333333333333,0.20816400600107302
+Four expanding historical cutoffs,monthly,Brazil,FX,Standalone chosen on training RMSE,16,1,0,0,0,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,Brazil,FX,Top-weight refit 3,16,3,13,3,9,3.0,0.625,0.24177016970884127
+Four expanding historical cutoffs,monthly,Brazil,FX,Top-weight refit 5,16,4,13,4,9,5.0,0.8605769230769231,0.2976908763162792
+Four expanding historical cutoffs,monthly,Brazil,FX,Top-weight refit 8,16,3,13,3,9,7.5,0.875,0.3229737759010209
+Four expanding historical cutoffs,monthly,Brazil,FX,Liquid 30 plus funds,16,3,14,3,7,6.0,0.7019230769230769,0.257770551486933
+Four expanding historical cutoffs,monthly,Brazil,FX,Liquid 50 plus funds,16,2,13,2,9,6.0,0.8100961538461539,0.29326751007744534
+Four expanding historical cutoffs,monthly,Brazil,FX,Five with 50% cap and 1% minimum,16,5,13,5,9,5.0,0.719551282051282,0.26950218499415446
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Broad stocks and funds,12,3,2,1,11,7.5,0.9711538461538461,0.3151463008282606
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Simple fund blend,12,0,4,0,11,2.0,0.43153846153846154,0.15577026783960607
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Funds only,12,0,4,0,11,2.0,0.43153846153846154,0.15577026783960607
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Standalone chosen on training RMSE,12,6,0,0,11,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Top-weight refit 3,12,3,2,1,11,3.0,0.6125,0.21460461225845615
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Top-weight refit 5,12,3,2,1,11,5.0,0.8826923076923077,0.2942498065826672
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Top-weight refit 8,12,3,2,1,11,7.5,0.9711538461538461,0.3151463008282605
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Liquid 30 plus funds,12,4,4,3,11,5.0,0.7453846153846153,0.2538941553803643
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Liquid 50 plus funds,12,6,4,4,11,6.5,0.8626923076923076,0.2836095289525423
+Four expanding historical cutoffs,monthly,Brazil,Equity/index,Five with 50% cap and 1% minimum,12,1,1,1,10,5.0,0.8004807692307692,0.30167086798119425
+Four expanding historical cutoffs,monthly,Japan,All targets,Broad stocks and funds,28,1,0,0,7,46.0,3.6540880503144653,1.0926835390971144
+Four expanding historical cutoffs,monthly,Japan,All targets,Simple fund blend,28,0,1,0,12,3.0,0.3675,0.12977301435371202
+Four expanding historical cutoffs,monthly,Japan,All targets,Funds only,28,17,7,4,18,3.5,0.6490566037735849,0.2234563590698476
+Four expanding historical cutoffs,monthly,Japan,All targets,Standalone chosen on training RMSE,28,9,0,0,15,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,Japan,All targets,Top-weight refit 3,28,0,0,0,7,3.0,0.6429166666666667,0.27753314699820375
+Four expanding historical cutoffs,monthly,Japan,All targets,Top-weight refit 5,28,0,0,0,8,5.0,1.0204166666666667,0.3842159039400461
+Four expanding historical cutoffs,monthly,Japan,All targets,Top-weight refit 8,28,0,0,0,4,8.0,1.56,0.5449136720551149
+Four expanding historical cutoffs,monthly,Japan,All targets,Liquid 30 plus funds,28,1,0,0,6,20.0,2.51,0.8216126279066227
+Four expanding historical cutoffs,monthly,Japan,All targets,Liquid 50 plus funds,28,1,0,0,8,27.5,2.793939393939394,0.8706267273680641
+Four expanding historical cutoffs,monthly,Japan,All targets,Liquid 100 plus funds,28,1,0,0,7,35.5,3.41686320754717,1.0245628074370363
+Four expanding historical cutoffs,monthly,Japan,All targets,Five with 50% cap and 1% minimum,28,7,2,1,11,5.0,0.9222641509433962,0.3202806553904265
+Four expanding historical cutoffs,monthly,Japan,FX,Broad stocks and funds,16,1,0,0,0,53.0,3.7722091194968552,1.1284571604436817
+Four expanding historical cutoffs,monthly,Japan,FX,Simple fund blend,16,0,1,0,0,3.0,0.3675,0.13083579060412384
+Four expanding historical cutoffs,monthly,Japan,FX,Funds only,16,10,7,4,6,5.0,0.7554166666666666,0.2730166999792825
+Four expanding historical cutoffs,monthly,Japan,FX,Standalone chosen on training RMSE,16,0,0,0,3,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,Japan,FX,Top-weight refit 3,16,0,0,0,0,3.0,0.65,0.2605897666224488
+Four expanding historical cutoffs,monthly,Japan,FX,Top-weight refit 5,16,0,0,0,0,5.0,1.0104166666666665,0.36837860567469527
+Four expanding historical cutoffs,monthly,Japan,FX,Top-weight refit 8,16,0,0,0,0,8.0,1.5,0.5090010294597621
+Four expanding historical cutoffs,monthly,Japan,FX,Liquid 30 plus funds,16,1,0,0,0,25.0,2.869496855345912,0.8789981982762538
+Four expanding historical cutoffs,monthly,Japan,FX,Liquid 50 plus funds,16,1,0,0,0,31.0,2.9150943396226414,0.8864839087846259
+Four expanding historical cutoffs,monthly,Japan,FX,Liquid 100 plus funds,16,1,0,0,0,39.0,3.520833333333333,1.0446702657267215
+Four expanding historical cutoffs,monthly,Japan,FX,Five with 50% cap and 1% minimum,16,6,1,0,0,5.0,0.96,0.3239679734813691
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Broad stocks and funds,12,0,0,0,7,23.5,3.2277908805031448,1.017903474981422
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Simple fund blend,12,0,0,0,12,2.0,0.3675,0.12506730447676553
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Funds only,12,7,0,0,12,2.0,0.3675,0.12506730447676617
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Standalone chosen on training RMSE,12,9,0,0,12,1.0,0.0,0.0
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Top-weight refit 3,12,0,0,0,7,3.0,0.6429166666666667,0.2866026261447313
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Top-weight refit 5,12,0,0,0,8,5.0,1.0204166666666667,0.3979810317904052
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Top-weight refit 8,12,0,0,0,4,8.0,1.5916666666666668,0.5734400451674414
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Liquid 30 plus funds,12,0,0,0,6,13.0,2.2421383647798745,0.7464728117662841
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Liquid 50 plus funds,12,0,0,0,8,15.0,2.574685534591195,0.8376117572320976
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Liquid 100 plus funds,12,0,0,0,7,20.0,2.9056603773584904,0.9243646375068717
+Four expanding historical cutoffs,monthly,Japan,Equity/index,Five with 50% cap and 1% minimum,12,1,1,1,11,5.0,0.8474999999999999,0.3118749794298328
+September-to-November later data,weekly,Combined,All targets,Broad stocks and funds,7,1,0,0,0,64,9.555555555555555,2.968125431710301
+September-to-November later data,weekly,Combined,All targets,Simple fund blend,7,0,0,0,1,3,1.3333333333333333,0.4089342122315503
+September-to-November later data,weekly,Combined,All targets,Funds only,7,6,1,1,1,4,2.4444444444444446,0.7808146585140479
+September-to-November later data,weekly,Combined,All targets,Standalone chosen on training RMSE,7,2,0,0,1,1,0.0,0.0
+September-to-November later data,weekly,Combined,All targets,Top-weight refit 3,7,1,0,0,1,3,2.3333333333333335,0.8244662177970317
+September-to-November later data,weekly,Combined,All targets,Top-weight refit 5,7,2,0,0,1,5,3.888888888888889,1.2384500536030847
+September-to-November later data,weekly,Combined,All targets,Top-weight refit 8,7,2,0,0,0,8,5.555555555555555,1.6946039324739417
+September-to-November later data,weekly,Combined,All targets,Liquid 30 plus funds,7,3,0,0,1,26,7.222222222222222,2.2900969715387443
+September-to-November later data,weekly,Combined,All targets,Liquid 50 plus funds,7,2,0,0,1,30,7.555555555555555,2.408783675677601
+September-to-November later data,weekly,Combined,All targets,Liquid 100 plus funds,7,2,0,0,0,51,8.333333333333334,2.633171065843463
+September-to-November later data,weekly,Combined,All targets,Five with 50% cap and 1% minimum,7,2,0,0,1,5,3.2222222222222223,1.0804962147066968
+September-to-November later data,weekly,Combined,FX,Broad stocks and funds,4,1,0,0,0,72.5,7.5,2.302106745408221
+September-to-November later data,weekly,Combined,FX,Simple fund blend,4,0,0,0,0,3.0,1.3333333333333333,0.4092534920645997
+September-to-November later data,weekly,Combined,FX,Funds only,4,4,1,1,0,5.0,2.5,0.8073394774972289
+September-to-November later data,weekly,Combined,FX,Standalone chosen on training RMSE,4,0,0,0,0,1.0,0.0,0.0
+September-to-November later data,weekly,Combined,FX,Top-weight refit 3,4,1,0,0,0,3.0,2.2777777777777777,0.7877260787776288
+September-to-November later data,weekly,Combined,FX,Top-weight refit 5,4,2,0,0,0,5.0,3.7777777777777777,1.2078460018067472
+September-to-November later data,weekly,Combined,FX,Top-weight refit 8,4,2,0,0,0,8.0,5.166666666666666,1.6050141144736627
+September-to-November later data,weekly,Combined,FX,Liquid 30 plus funds,4,3,0,0,0,29.0,7.055555555555555,2.114574870132068
+September-to-November later data,weekly,Combined,FX,Liquid 50 plus funds,4,2,0,0,0,37.5,7.166666666666666,2.146852960706302
+September-to-November later data,weekly,Combined,FX,Liquid 100 plus funds,4,2,0,0,0,53.0,7.055555555555555,2.1596039843955612
+September-to-November later data,weekly,Combined,FX,Five with 50% cap and 1% minimum,4,2,0,0,0,5.0,3.3888888888888893,1.0676102569317294
+September-to-November later data,weekly,Combined,Equity/index,Broad stocks and funds,3,0,0,0,0,30,10.333333333333334,3.188250650563724
+September-to-November later data,weekly,Combined,Equity/index,Simple fund blend,3,0,0,0,1,2,1.3333333333333333,0.39892190735859234
+September-to-November later data,weekly,Combined,Equity/index,Funds only,3,2,0,0,1,3,1.3333333333333333,0.3989219073585999
+September-to-November later data,weekly,Combined,Equity/index,Standalone chosen on training RMSE,3,2,0,0,1,1,0.0,0.0
+September-to-November later data,weekly,Combined,Equity/index,Top-weight refit 3,3,0,0,0,1,3,2.4444444444444446,0.9201189672133703
+September-to-November later data,weekly,Combined,Equity/index,Top-weight refit 5,3,0,0,0,1,5,3.888888888888889,1.4048385159538055
+September-to-November later data,weekly,Combined,Equity/index,Top-weight refit 8,3,0,0,0,0,8,5.888888888888889,1.9347633381531824
+September-to-November later data,weekly,Combined,Equity/index,Liquid 30 plus funds,3,0,0,0,1,15,7.222222222222222,2.3186104747115355
+September-to-November later data,weekly,Combined,Equity/index,Liquid 50 plus funds,3,0,0,0,1,15,8.11111111111111,2.55454297170277
+September-to-November later data,weekly,Combined,Equity/index,Liquid 100 plus funds,3,0,0,0,0,22,9.444444444444445,2.930875252792405
+September-to-November later data,weekly,Combined,Equity/index,Five with 50% cap and 1% minimum,3,0,0,0,1,5,3.111111111111111,1.1013732919878532
+September-to-November later data,weekly,Japan,All targets,Broad stocks and funds,7,1,0,0,0,64,9.555555555555555,2.968125431710301
+September-to-November later data,weekly,Japan,All targets,Simple fund blend,7,0,0,0,1,3,1.3333333333333333,0.4089342122315503
+September-to-November later data,weekly,Japan,All targets,Funds only,7,6,1,1,1,4,2.4444444444444446,0.7808146585140479
+September-to-November later data,weekly,Japan,All targets,Standalone chosen on training RMSE,7,2,0,0,1,1,0.0,0.0
+September-to-November later data,weekly,Japan,All targets,Top-weight refit 3,7,1,0,0,1,3,2.3333333333333335,0.8244662177970317
+September-to-November later data,weekly,Japan,All targets,Top-weight refit 5,7,2,0,0,1,5,3.888888888888889,1.2384500536030847
+September-to-November later data,weekly,Japan,All targets,Top-weight refit 8,7,2,0,0,0,8,5.555555555555555,1.6946039324739417
+September-to-November later data,weekly,Japan,All targets,Liquid 30 plus funds,7,3,0,0,1,26,7.222222222222222,2.2900969715387443
+September-to-November later data,weekly,Japan,All targets,Liquid 50 plus funds,7,2,0,0,1,30,7.555555555555555,2.408783675677601
+September-to-November later data,weekly,Japan,All targets,Liquid 100 plus funds,7,2,0,0,0,51,8.333333333333334,2.633171065843463
+September-to-November later data,weekly,Japan,All targets,Five with 50% cap and 1% minimum,7,2,0,0,1,5,3.2222222222222223,1.0804962147066968
+September-to-November later data,weekly,Japan,FX,Broad stocks and funds,4,1,0,0,0,72.5,7.5,2.302106745408221
+September-to-November later data,weekly,Japan,FX,Simple fund blend,4,0,0,0,0,3.0,1.3333333333333333,0.4092534920645997
+September-to-November later data,weekly,Japan,FX,Funds only,4,4,1,1,0,5.0,2.5,0.8073394774972289
+September-to-November later data,weekly,Japan,FX,Standalone chosen on training RMSE,4,0,0,0,0,1.0,0.0,0.0
+September-to-November later data,weekly,Japan,FX,Top-weight refit 3,4,1,0,0,0,3.0,2.2777777777777777,0.7877260787776288
+September-to-November later data,weekly,Japan,FX,Top-weight refit 5,4,2,0,0,0,5.0,3.7777777777777777,1.2078460018067472
+September-to-November later data,weekly,Japan,FX,Top-weight refit 8,4,2,0,0,0,8.0,5.166666666666666,1.6050141144736627
+September-to-November later data,weekly,Japan,FX,Liquid 30 plus funds,4,3,0,0,0,29.0,7.055555555555555,2.114574870132068
+September-to-November later data,weekly,Japan,FX,Liquid 50 plus funds,4,2,0,0,0,37.5,7.166666666666666,2.146852960706302
+September-to-November later data,weekly,Japan,FX,Liquid 100 plus funds,4,2,0,0,0,53.0,7.055555555555555,2.1596039843955612
+September-to-November later data,weekly,Japan,FX,Five with 50% cap and 1% minimum,4,2,0,0,0,5.0,3.3888888888888893,1.0676102569317294
+September-to-November later data,weekly,Japan,Equity/index,Broad stocks and funds,3,0,0,0,0,30,10.333333333333334,3.188250650563724
+September-to-November later data,weekly,Japan,Equity/index,Simple fund blend,3,0,0,0,1,2,1.3333333333333333,0.39892190735859234
+September-to-November later data,weekly,Japan,Equity/index,Funds only,3,2,0,0,1,3,1.3333333333333333,0.3989219073585999
+September-to-November later data,weekly,Japan,Equity/index,Standalone chosen on training RMSE,3,2,0,0,1,1,0.0,0.0
+September-to-November later data,weekly,Japan,Equity/index,Top-weight refit 3,3,0,0,0,1,3,2.4444444444444446,0.9201189672133703
+September-to-November later data,weekly,Japan,Equity/index,Top-weight refit 5,3,0,0,0,1,5,3.888888888888889,1.4048385159538055
+September-to-November later data,weekly,Japan,Equity/index,Top-weight refit 8,3,0,0,0,0,8,5.888888888888889,1.9347633381531824
+September-to-November later data,weekly,Japan,Equity/index,Liquid 30 plus funds,3,0,0,0,1,15,7.222222222222222,2.3186104747115355
+September-to-November later data,weekly,Japan,Equity/index,Liquid 50 plus funds,3,0,0,0,1,15,8.11111111111111,2.55454297170277
+September-to-November later data,weekly,Japan,Equity/index,Liquid 100 plus funds,3,0,0,0,0,22,9.444444444444445,2.930875252792405
+September-to-November later data,weekly,Japan,Equity/index,Five with 50% cap and 1% minimum,3,0,0,0,1,5,3.111111111111111,1.1013732919878532
+September-to-November later data,monthly,Combined,All targets,Broad stocks and funds,7,1,0,0,0,64,2.7777777777777777,0.8423384486213563
+September-to-November later data,monthly,Combined,All targets,Simple fund blend,7,0,0,0,1,3,0.4444444444444444,0.1330650976536983
+September-to-November later data,monthly,Combined,All targets,Funds only,7,6,1,1,1,4,0.7777777777777778,0.25163773557042823
+September-to-November later data,monthly,Combined,All targets,Standalone chosen on training RMSE,7,2,0,0,1,1,0.0,0.0
+September-to-November later data,monthly,Combined,All targets,Top-weight refit 3,7,1,0,0,1,3,0.6666666666666666,0.2552351620266375
+September-to-November later data,monthly,Combined,All targets,Top-weight refit 5,7,2,0,0,1,5,1.0,0.35065413366274484
+September-to-November later data,monthly,Combined,All targets,Top-weight refit 8,7,2,0,0,0,8,1.5555555555555556,0.4851248560245237
+September-to-November later data,monthly,Combined,All targets,Liquid 30 plus funds,7,3,0,0,1,26,2.111111111111111,0.6664573865155303
+September-to-November later data,monthly,Combined,All targets,Liquid 50 plus funds,7,2,0,0,1,30,2.4444444444444446,0.7676345045050933
+September-to-November later data,monthly,Combined,All targets,Liquid 100 plus funds,7,2,0,0,0,51,2.6666666666666665,0.8076943258456107
+September-to-November later data,monthly,Combined,All targets,Five with 50% cap and 1% minimum,7,2,0,0,1,5,0.8888888888888888,0.3248796315887227
+September-to-November later data,monthly,Combined,FX,Broad stocks and funds,4,1,0,0,0,72.5,2.7777777777777777,0.8356154679125087
+September-to-November later data,monthly,Combined,FX,Simple fund blend,4,0,0,0,0,3.0,0.4444444444444444,0.1331657802172473
+September-to-November later data,monthly,Combined,FX,Funds only,4,4,1,1,0,5.0,0.8333333333333333,0.2658593617672558
+September-to-November later data,monthly,Combined,FX,Standalone chosen on training RMSE,4,0,0,0,0,1.0,0.0,0.0
+September-to-November later data,monthly,Combined,FX,Top-weight refit 3,4,1,0,0,0,3.0,0.6666666666666666,0.2394752844195832
+September-to-November later data,monthly,Combined,FX,Top-weight refit 5,4,2,0,0,0,5.0,1.0,0.33102611474440047
+September-to-November later data,monthly,Combined,FX,Top-weight refit 8,4,2,0,0,0,8.0,1.5,0.46310485192488415
+September-to-November later data,monthly,Combined,FX,Liquid 30 plus funds,4,3,0,0,0,29.0,2.3333333333333335,0.7033642298505307
+September-to-November later data,monthly,Combined,FX,Liquid 50 plus funds,4,2,0,0,0,37.5,2.6666666666666665,0.808545657586814
+September-to-November later data,monthly,Combined,FX,Liquid 100 plus funds,4,2,0,0,0,53.0,3.0,0.883462497247677
+September-to-November later data,monthly,Combined,FX,Five with 50% cap and 1% minimum,4,2,0,0,0,5.0,1.0,0.3243877327000768
+September-to-November later data,monthly,Combined,Equity/index,Broad stocks and funds,3,0,0,0,0,30,3.0,0.9377523364218695
+September-to-November later data,monthly,Combined,Equity/index,Simple fund blend,3,0,0,0,1,2,0.4444444444444444,0.13023401602910858
+September-to-November later data,monthly,Combined,Equity/index,Funds only,3,2,0,0,1,3,0.4444444444444444,0.13023401602911375
+September-to-November later data,monthly,Combined,Equity/index,Standalone chosen on training RMSE,3,2,0,0,1,1,0.0,0.0
+September-to-November later data,monthly,Combined,Equity/index,Top-weight refit 3,3,0,0,0,1,3,0.6666666666666666,0.27242160836531076
+September-to-November later data,monthly,Combined,Equity/index,Top-weight refit 5,3,0,0,0,1,5,1.1111111111111112,0.40232690322326925
+September-to-November later data,monthly,Combined,Equity/index,Top-weight refit 8,3,0,0,0,0,8,1.5555555555555556,0.5296707020057836
+September-to-November later data,monthly,Combined,Equity/index,Liquid 30 plus funds,3,0,0,0,1,15,1.7777777777777777,0.6124795466140673
+September-to-November later data,monthly,Combined,Equity/index,Liquid 50 plus funds,3,0,0,0,1,15,2.111111111111111,0.6885515079375777
+September-to-November later data,monthly,Combined,Equity/index,Liquid 100 plus funds,3,0,0,0,0,22,2.4444444444444446,0.7951377227662643
+September-to-November later data,monthly,Combined,Equity/index,Five with 50% cap and 1% minimum,3,0,0,0,1,5,0.7777777777777778,0.3248796315887227
+September-to-November later data,monthly,Japan,All targets,Broad stocks and funds,7,1,0,0,0,64,2.7777777777777777,0.8423384486213563
+September-to-November later data,monthly,Japan,All targets,Simple fund blend,7,0,0,0,1,3,0.4444444444444444,0.1330650976536983
+September-to-November later data,monthly,Japan,All targets,Funds only,7,6,1,1,1,4,0.7777777777777778,0.25163773557042823
+September-to-November later data,monthly,Japan,All targets,Standalone chosen on training RMSE,7,2,0,0,1,1,0.0,0.0
+September-to-November later data,monthly,Japan,All targets,Top-weight refit 3,7,1,0,0,1,3,0.6666666666666666,0.2552351620266375
+September-to-November later data,monthly,Japan,All targets,Top-weight refit 5,7,2,0,0,1,5,1.0,0.35065413366274484
+September-to-November later data,monthly,Japan,All targets,Top-weight refit 8,7,2,0,0,0,8,1.5555555555555556,0.4851248560245237
+September-to-November later data,monthly,Japan,All targets,Liquid 30 plus funds,7,3,0,0,1,26,2.111111111111111,0.6664573865155303
+September-to-November later data,monthly,Japan,All targets,Liquid 50 plus funds,7,2,0,0,1,30,2.4444444444444446,0.7676345045050933
+September-to-November later data,monthly,Japan,All targets,Liquid 100 plus funds,7,2,0,0,0,51,2.6666666666666665,0.8076943258456107
+September-to-November later data,monthly,Japan,All targets,Five with 50% cap and 1% minimum,7,2,0,0,1,5,0.8888888888888888,0.3248796315887227
+September-to-November later data,monthly,Japan,FX,Broad stocks and funds,4,1,0,0,0,72.5,2.7777777777777777,0.8356154679125087
+September-to-November later data,monthly,Japan,FX,Simple fund blend,4,0,0,0,0,3.0,0.4444444444444444,0.1331657802172473
+September-to-November later data,monthly,Japan,FX,Funds only,4,4,1,1,0,5.0,0.8333333333333333,0.2658593617672558
+September-to-November later data,monthly,Japan,FX,Standalone chosen on training RMSE,4,0,0,0,0,1.0,0.0,0.0
+September-to-November later data,monthly,Japan,FX,Top-weight refit 3,4,1,0,0,0,3.0,0.6666666666666666,0.2394752844195832
+September-to-November later data,monthly,Japan,FX,Top-weight refit 5,4,2,0,0,0,5.0,1.0,0.33102611474440047
+September-to-November later data,monthly,Japan,FX,Top-weight refit 8,4,2,0,0,0,8.0,1.5,0.46310485192488415
+September-to-November later data,monthly,Japan,FX,Liquid 30 plus funds,4,3,0,0,0,29.0,2.3333333333333335,0.7033642298505307
+September-to-November later data,monthly,Japan,FX,Liquid 50 plus funds,4,2,0,0,0,37.5,2.6666666666666665,0.808545657586814
+September-to-November later data,monthly,Japan,FX,Liquid 100 plus funds,4,2,0,0,0,53.0,3.0,0.883462497247677
+September-to-November later data,monthly,Japan,FX,Five with 50% cap and 1% minimum,4,2,0,0,0,5.0,1.0,0.3243877327000768
+September-to-November later data,monthly,Japan,Equity/index,Broad stocks and funds,3,0,0,0,0,30,3.0,0.9377523364218695
+September-to-November later data,monthly,Japan,Equity/index,Simple fund blend,3,0,0,0,1,2,0.4444444444444444,0.13023401602910858
+September-to-November later data,monthly,Japan,Equity/index,Funds only,3,2,0,0,1,3,0.4444444444444444,0.13023401602911375
+September-to-November later data,monthly,Japan,Equity/index,Standalone chosen on training RMSE,3,2,0,0,1,1,0.0,0.0
+September-to-November later data,monthly,Japan,Equity/index,Top-weight refit 3,3,0,0,0,1,3,0.6666666666666666,0.27242160836531076
+September-to-November later data,monthly,Japan,Equity/index,Top-weight refit 5,3,0,0,0,1,5,1.1111111111111112,0.40232690322326925
+September-to-November later data,monthly,Japan,Equity/index,Top-weight refit 8,3,0,0,0,0,8,1.5555555555555556,0.5296707020057836
+September-to-November later data,monthly,Japan,Equity/index,Liquid 30 plus funds,3,0,0,0,1,15,1.7777777777777777,0.6124795466140673
+September-to-November later data,monthly,Japan,Equity/index,Liquid 50 plus funds,3,0,0,0,1,15,2.111111111111111,0.6885515079375777
+September-to-November later data,monthly,Japan,Equity/index,Liquid 100 plus funds,3,0,0,0,0,22,2.4444444444444446,0.7951377227662643
+September-to-November later data,monthly,Japan,Equity/index,Five with 50% cap and 1% minimum,3,0,0,0,1,5,0.7777777777777778,0.3248796315887227

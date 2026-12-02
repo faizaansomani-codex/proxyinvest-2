@@ -548,6 +548,7 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
 .flow-steps{gap:12px}.flow-step{position:relative;transition:background .2s,border-color .2s}.flow-step.is-ready{background:var(--green-soft);border-color:var(--green)!important}.flow-step:not(:last-child)::after{content:'→';position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);z-index:1;background:var(--paper);color:var(--muted);font-size:17px;line-height:20px;width:22px;text-align:center;border:1px solid var(--line);border-radius:50%}.flow-step b{letter-spacing:.025em}.preview-status{font-size:13px;color:var(--muted);margin:0 0 16px}.preview-status strong{color:var(--green-dark)}
 .chart-title{align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}.chart-controls{display:flex;gap:3px;background:var(--canvas);border:1px solid var(--line);border-radius:8px;padding:3px}.chart-controls button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:12px;padding:7px 12px;border-radius:5px;cursor:pointer}.chart-controls button[aria-pressed=true]{background:var(--paper);color:var(--green-dark);box-shadow:0 1px 4px #14231c15}.chart-readout{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:9px 0 12px;border-bottom:1px solid var(--line);margin-bottom:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.chart-readout b{color:var(--ink);font-weight:650}.chart-readout .readout-date{font-weight:650;color:var(--ink)}.chart-shell .chart{max-height:none;aspect-ratio:760/294}.chart-shell .chart-axes{font-size:12px}.chart-hit-area{cursor:crosshair;touch-action:pan-y}.chart-hit-area:focus-visible{outline:2px solid var(--green);outline-offset:-2px}.chart-focus-dot{pointer-events:none}.chart-tooltip{pointer-events:none;line-height:1.55;padding:10px 12px}.chart-gap-label{font-size:12px;color:var(--muted);margin-top:8px}.chart-area{opacity:.075}.chart-legend-inline{display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--muted);margin-top:4px}.chart-legend-inline i{display:inline-block;width:16px;vertical-align:middle;margin-right:6px;border-top:2px solid var(--green)}.chart-legend-inline i.target{border-top:2px dashed #8b9a92}
 .allocation-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:center}.allocation-donut{width:100%;max-width:190px;margin:auto;display:block;overflow:visible}.allocation-segment{cursor:pointer;transition:opacity .18s,stroke-width .18s}.allocation-segment:focus-visible{outline:none;stroke-width:22}.allocation-center{fill:var(--ink);font-family:var(--sans);font-weight:700;font-size:24px;letter-spacing:-.7px}.allocation-center-sub{fill:var(--muted);font-family:var(--sans);font-size:10px}.allocation-layout.has-active .allocation-segment:not(.active){opacity:.25}.allocation-segment.active{stroke-width:22}.holding-row[data-holding]{border-radius:6px;transition:background .15s;cursor:default;padding-left:8px;padding-right:8px}.holding-row[data-holding].active{background:var(--green-soft)}.holding-company .holding-swatch{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:7px}.allocation-layout .holding-row{grid-template-columns:minmax(0,1fr) 52px minmax(85px,auto);gap:10px}.allocation-layout .weight-track{display:none}.allocation-layout .holding-ticker{display:block;margin-left:16px}.allocation-layout .holding-amount{font-size:13px}.allocation-layout .holding-weight{font-size:14px;text-align:right}.allocation-total{margin-bottom:10px}.history-pick:has(input:checked){background:var(--green-soft);border-radius:6px}.history-pick:has(input:checked) .history-pick-label strong{color:var(--green-dark)}
+.holding-link{color:var(--green-dark);text-underline-offset:3px;font-weight:650}.holding-link span{font-size:.85em}.holding-link:focus-visible{outline:2px solid var(--green);outline-offset:3px}.allocation-layout .holding-amount{text-align:right;white-space:nowrap}.allocation-layout .holding-weight{white-space:nowrap}
 @media(max-width:1050px){.allocation-layout{grid-template-columns:145px minmax(0,1fr);gap:12px}.allocation-layout .holding-row{grid-template-columns:minmax(0,1fr) 42px auto;gap:6px}.allocation-layout .holding-company,.allocation-layout .holding-amount{font-size:12px}}
 @media(max-width:650px){.allocation-layout{grid-template-columns:1fr}.allocation-donut{max-width:145px}.flow-step:not(:last-child)::after{display:none}.chart-readout{gap:8px 12px}.chart-controls button{padding:6px 9px}.chart-shell .chart-axes{font-size:15px}.chart-legend-inline{gap:12px}.allocation-layout .holding-row{grid-template-columns:minmax(0,1fr) 48px auto}}
 @media(prefers-reduced-motion:no-preference){.chart-reveal{animation:chartReveal .55s cubic-bezier(.2,.7,.3,1) both}@keyframes chartReveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}.summary-pulse{animation:summaryPulse .45s ease-out}@keyframes summaryPulse{0%{box-shadow:0 0 0 3px #176b4a20}100%{box-shadow:0 0 0 0 transparent}}}
@@ -1339,13 +1340,116 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
     }
 
     function allocationColor(i){return ['#176b4a','#69a889','#aac9b0','#457f79','#c3ae75','#7895ac','#817c9d','#9eb7b3'][i%8];}
-    function renderAllocation(seed,count,amount,currency){
-      const weights=makeDemoWeights(seed,count),circ=2*Math.PI*60;let offset=0;
-      const arcs=weights.map((w,i)=>{const len=w/100*circ;const arc=`<circle class="allocation-segment" data-segment="${i}" tabindex="0" role="button" aria-label="Sample Equity ${i+1}, ${w.toFixed(1)} percent" cx="85" cy="85" r="60" fill="none" stroke="${allocationColor(i)}" stroke-width="18" stroke-dasharray="${Math.max(0,len-1.5)} ${circ-Math.max(0,len-1.5)}" stroke-dashoffset="${-offset}" transform="rotate(-90 85 85)"/>`;offset+=len;return arc}).join('');
-      return `<div class="allocation-layout"><svg class="allocation-donut" viewBox="0 0 170 170" role="group" aria-label="Portfolio allocation"><circle cx="85" cy="85" r="60" stroke="var(--line)" stroke-width="18" fill="none"/>${arcs}<text x="85" y="83" text-anchor="middle" class="allocation-center">100%</text><text x="85" y="100" text-anchor="middle" class="allocation-center-sub">${count} holdings</text></svg><div>${renderDemoHoldings(seed,count,amount,currency)}</div></div>`;
+    function renderWeightChart(slices, count) {
+      const circumference = 2 * Math.PI * 60;
+      let offset = 0;
+      const arcs = slices.map(({weight, label, color}, index) => {
+        const length = Math.min(circumference, weight * circumference);
+        const arc = `<circle class="allocation-segment" data-segment="${index}" data-label="${escapeHTML(label)}" data-weight="${allocationWeight(weight)}" tabindex="0" role="button" aria-label="${escapeHTML(label)}, ${allocationWeight(weight)}" cx="85" cy="85" r="60" fill="none" stroke="${color}" stroke-width="18" stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-offset}" transform="rotate(-90 85 85)"/>`;
+        offset += length;
+        return arc;
+      }).join("");
+      return `<svg class="allocation-donut" viewBox="0 0 170 170" role="group" aria-label="Portfolio weights"><circle cx="85" cy="85" r="60" stroke="var(--line)" stroke-width="18" fill="none"/>${arcs}<text x="85" y="83" text-anchor="middle" class="allocation-center">100%</text><text x="85" y="100" text-anchor="middle" class="allocation-center-sub">${count} holdings</text></svg>`;
     }
-    function connectAllocation(root){const wrap=root.querySelector('.allocation-layout');if(!wrap)return;const rows=[...wrap.querySelectorAll('[data-holding]')],arcs=[...wrap.querySelectorAll('[data-segment]')],center=wrap.querySelector('.allocation-center'),sub=wrap.querySelector('.allocation-center-sub');let pinned=-1;function select(i){wrap.classList.toggle('has-active',i>=0);rows.forEach((e,j)=>e.classList.toggle('active',i===j));arcs.forEach((e,j)=>e.classList.toggle('active',i===j));center.textContent=i>=0?rows[i].querySelector('.holding-weight').textContent:'100%';sub.textContent=i>=0?`Equity ${String(i+1).padStart(2,'0')}`:`${rows.length} holdings`;}
-      [...rows,...arcs].forEach(e=>{const i=Number(e.dataset.holding??e.dataset.segment);e.addEventListener('mouseenter',()=>select(i));e.addEventListener('mouseleave',()=>select(pinned));e.addEventListener('focus',()=>select(i));e.addEventListener('blur',()=>select(pinned));e.addEventListener('click',()=>{pinned=pinned===i?-1:i;select(pinned)});e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pinned=pinned===i?-1:i;select(pinned)}else if(ev.key==='Escape'){pinned=-1;select(-1)}})});
+
+    function allocationWeight(weight) {
+      return weight > 0 && weight < .0001 ? "&lt;0.01%" : `${(100 * weight).toFixed(2)}%`;
+    }
+
+    function holdingResearch(ticker, market) {
+      const symbol = String(ticker).trim().toUpperCase();
+      const yahoo = code => ({
+        provider: "Yahoo Finance",
+        url: `https://finance.yahoo.com/quote/${encodeURIComponent(code)}/`
+      });
+      if (market === "China") {
+        const listed = /^(SH|SZ)\.?([0-9]{6})$/.exec(symbol);
+        if (listed) return yahoo(`${listed[2]}.${listed[1] === "SH" ? "SS" : "SZ"}`);
+        if (/^5[0-9]{5}$/.test(symbol)) return yahoo(`${symbol}.SS`);
+        if (/^\d{6}$/.test(symbol)) {
+          return {provider: "Eastmoney Fund Center", url: `https://fund.eastmoney.com/${symbol}.html`};
+        }
+      }
+      if (market === "Brazil" && /^[A-Z]{4}\d{1,2}$/.test(symbol)) return yahoo(`${symbol}.SA`);
+      if (market === "Pakistan" && /^[A-Z][A-Z0-9-]{1,15}$/.test(symbol)) {
+        return {provider: "Pakistan Stock Exchange", url: `https://dps.psx.com.pk/company/${encodeURIComponent(symbol)}`};
+      }
+      return null;
+    }
+
+    function renderHistoricalAllocation(allocations, run) {
+      const count = allocations.length;
+      const individual = count > 8 ? 7 : count;
+      const slices = allocations.slice(0, individual).map(({weight, ticker}, index) => ({
+        weight, label: ticker, color: allocationColor(index)
+      }));
+      if (individual < count) {
+        const weight = allocations.slice(individual).reduce((sum, item) => sum + item.weight, 0);
+        slices.push({weight, label: "Other holdings", color: allocationColor(individual)});
+      }
+      const currency = run.amount.split(" ")[0];
+      const rows = allocations.map(({ticker, weight}, index) => {
+        const segment = Math.min(index, individual);
+        const research = holdingResearch(ticker, run.market);
+        const asset = research ? `<a class="holding-link" href="${escapeHTML(research.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(ticker)} on ${escapeHTML(research.provider)} (opens in a new tab)">${escapeHTML(ticker)} <span aria-hidden="true">↗</span></a>` : escapeHTML(ticker);
+        return `<div class="holding-row" data-holding="${segment}" data-label="${escapeHTML(ticker)}" data-weight="${allocationWeight(weight)}" tabindex="0">
+          <div class="holding-company"><i class="holding-swatch" aria-hidden="true" style="background:${allocationColor(segment)}"></i>${asset}</div>
+          <div class="holding-weight">${allocationWeight(weight)}</div>
+          <div class="holding-amount">${escapeHTML(currency)} ${(weight * run.amountValue).toLocaleString(undefined, {maximumFractionDigits: 2})}</div>
+        </div>`;
+      }).join("");
+      return `<div class="allocation-layout">${renderWeightChart(slices, count)}<div>${rows}</div></div>`;
+    }
+
+    function renderAllocation(seed, count, amount, currency) {
+      const slices = makeDemoWeights(seed, count).map((weight, index) => ({
+        weight: weight / 100, label: `Equity ${String(index + 1).padStart(2, "0")}`, color: allocationColor(index)
+      }));
+      return `<div class="allocation-layout">${renderWeightChart(slices, count)}<div>${renderDemoHoldings(seed, count, amount, currency)}</div></div>`;
+    }
+
+    function connectAllocation(root) {
+      root.querySelectorAll(".allocation-layout").forEach(wrap => {
+        const rows = [...wrap.querySelectorAll("[data-holding]")];
+        const arcs = [...wrap.querySelectorAll("[data-segment]")];
+        const center = wrap.querySelector(".allocation-center");
+        const sub = wrap.querySelector(".allocation-center-sub");
+        let pinned = null;
+        const group = element => element?.dataset.holding ?? element?.dataset.segment;
+        function select(element) {
+          const segment = group(element);
+          const arc = arcs.find(item => group(item) === segment);
+          wrap.classList.toggle("has-active", !!element);
+          rows.forEach(row => row.classList.toggle("active", element === row || element === arc && group(row) === segment));
+          arcs.forEach(item => item.classList.toggle("active", item === arc));
+          center.textContent = (element?.dataset.weight ?? arc?.dataset.weight ?? "100%").replace("&lt;", "<");
+          sub.textContent = element?.dataset.label ?? arc?.dataset.label ?? `${rows.length} holdings`;
+        }
+        function toggle(element) {
+          pinned = pinned === element ? null : element;
+          select(pinned);
+        }
+        for (const element of [...rows, ...arcs]) {
+          element.addEventListener("mouseenter", () => select(element));
+          element.addEventListener("mouseleave", () => select(pinned));
+          element.addEventListener("focusin", () => select(element));
+          element.addEventListener("focusout", event => {
+            if (!element.contains(event.relatedTarget)) select(pinned);
+          });
+          element.addEventListener("click", event => {
+            if (!event.target.closest("a")) toggle(element);
+          });
+          element.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+              pinned = null;
+              select(null);
+            } else if (event.target === element && (event.key === "Enter" || event.key === " ")) {
+              event.preventDefault();
+              toggle(element);
+            }
+          });
+        }
+      });
     }
     function seedForTargetMarket(target, market) {
       const seedText = `${target.id}|${market.id}`;
@@ -1385,8 +1489,8 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
       const format = value => Number.isFinite(value) ? value.toFixed(2) : "—";
       const display = (label, value, unit = "") =>
         `<div class="metric"><span class="metric-label">${label}</span><strong class="metric-value">${format(value)}${value === null ? "" : unit}</strong></div>`;
-      const holdings = data.holdings.map(({ticker, weight}) =>
-        `<div class="holding-row"><span>${escapeHTML(ticker)}</span><span>${(weight*100).toFixed(2)}%</span><span></span><span>${escapeHTML(run.amount.split(" ")[0])} ${(weight*run.amountValue).toLocaleString(undefined,{maximumFractionDigits:2})}</span></div>`).join("");
+      const compact = data.compact;
+      const holdings = renderHistoricalAllocation(data.holdings, run);
       return `<div class="result-top"><div class="result-kicker"><span class="run-label">${fitted ? "Historical fit" : "Walk-forward backtest"}</span><span class="sample-badge">${badge}</span></div>
         <h2>${escapeHTML(runName(run))}</h2><p>${escapeHTML(run.pair)} · ${escapeHTML(run.market)} · ${escapeHTML(run.amount)}</p>
         <p>${start} to ${end} · ${fits}</p>
@@ -1399,6 +1503,12 @@ body{font-size:15px;line-height:1.5}button,input,select{font-family:inherit}butt
         <div class="chart-wrap"><div class="chart-title"><div><strong>Performance</strong><span style="display:block">Indexed to 100</span></div></div>
         ${renderChart(data.targetIndex,data.portfolioIndex,data.dates)}</div>
         <div class="holdings"><div class="holdings-heading"><strong>${fitted ? "Fitted allocation" : "Latest fitted allocation"}</strong><span>Long-only · fully invested</span></div>${holdings}</div>
+        ${compact ? `<details class="holdings">
+          <summary><strong>Compact alternative · ${compact.holdings.length} holdings</strong></summary>
+          <p>Same historical weeks · correlation ${format(compact.metrics.correlation)} · annualized tracking RMSE ${format(compact.metrics.trackingError)}%.</p>
+          ${renderHistoricalAllocation(compact.holdings, run)}
+        </details>` : frequency === "weekly" && "compact" in data
+          ? '<p class="result-caveat">The full allocation is shown. Compact alternatives must stay within 2% of its RMSE and 0.02 of its correlation.</p>' : ""}
         <div class="result-caveat">
           <p><strong>Data</strong> ${escapeHTML(data.source)} · ${escapeHTML(data.fxSource)}.</p>
           ${data.universe ? `<p><strong>Universe</strong> ${escapeHTML(data.universe)}.</p>` : ""}

@@ -60,7 +60,17 @@ def fit_on_support(scaled, cross, empirical, ridge, curvature, scale):
     return None
 
 
-def fit(returns, target, *, preserve_variances=False):
+def estimate_shrinkage(scaled, gram):
+    rows, columns = scaled.shape
+    trace = np.trace(gram)
+    gram_norm = np.sum(gram ** 2)
+    distance = max(0.0, gram_norm - trace ** 2 / columns)
+    squared_rows = np.sum(scaled ** 2, axis=1)
+    variance = np.sum(squared_rows ** 2) - gram_norm / rows
+    return np.clip(variance / distance, 0, 1) if distance else 0
+
+
+def fit(returns, target, *, preserve_variances=False, fixed_shrinkage=None):
     rows, columns = returns.shape
     # The two Gram matrices have the same nonzero eigenvalues and Frobenius
     # norm. Use the smaller one to calculate Ledoit–Wolf shrinkage, and apply
@@ -69,13 +79,8 @@ def fit(returns, target, *, preserve_variances=False):
     cross = scaled.T @ (target / np.sqrt(rows))
     wide = columns > rows
     gram = scaled @ scaled.T if wide else scaled.T @ scaled
-    trace = np.trace(gram)
-    mean = trace / columns
-    gram_norm = np.sum(gram ** 2)
-    distance = max(0.0, gram_norm - trace * mean)
-    squared_rows = np.sum(scaled ** 2, axis=1)
-    variance = (np.sum(squared_rows ** 2) - gram_norm / rows)
-    shrinkage = np.clip(variance / distance, 0, 1) if distance else 0
+    mean = np.trace(gram) / columns
+    shrinkage = estimate_shrinkage(scaled, gram) if fixed_shrinkage is None else fixed_shrinkage
     empirical = 1 - shrinkage
     ridge = shrinkage * (np.sum(scaled ** 2, axis=0) if preserve_variances else mean)
     scale = empirical * np.linalg.eigvalsh(gram)[-1] + np.max(ridge)
